@@ -1,5 +1,5 @@
-const UserModel = require('../model/stu-model');
-
+const UserModel = require('../model/userModel');
+const CourseModel = require('../model/courseModel');
 const CMU_EMAIL_DOMAIN = '@cmu.ac.th';
 
 const authController = {
@@ -51,23 +51,41 @@ const authController = {
 
     req.session.userId = user.id;
     req.session.username = user.username;
-    req.flash('success', `ยินดีต้อนรับ ${user.username}`);
-    res.redirect('/dashboard');
+    res.redirect('/select');
   },
 
   // GET logout
-  logout(req, res) {
+    logout(req, res) {
     req.session.destroy();
     res.redirect('/');
   },
 
-  // GET dashboard
-  dashboard(req, res) {
-    if (!req.session.userId) {
-      return res.redirect('/');
+  // GET select
+  async showSelect(req, res) {
+    if (!req.session.userId) return res.redirect('/');
+    try {
+      const courses = await CourseModel.getAllCourses();
+      const activities = await CourseModel.getAllActivities();
+
+      const selectedCourseId = req.query.course_id || null;
+      let sections = [];
+      if (selectedCourseId) {
+        sections = await CourseModel.getSectionsByCourse(selectedCourseId);
+      }
+
+      res.render('student/select', {
+        username: req.session.username,
+        courses,
+        sections,
+        activities,
+        selectedCourseId,
+      });
+    } catch (err) {
+      console.error(err);
+      res.redirect('/');
     }
-    res.render('student/dashboard', { username: req.session.username });
   },
+
 };
 
 module.exports = authController;

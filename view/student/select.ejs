@@ -1,0 +1,83 @@
+<div class="page-wrapper">
+  <div class="select-banner animate-up">
+    <p>
+      <em>Login successfully! You are <%= username %></em><br/>
+      Please complete the course, section, and activity in order.
+    </p>
+  </div>
+
+  <form action="/select" method="GET" class="select-form animate-up">
+    <div class="select-columns">
+
+      <!-- Column 1: Course -->
+      <div class="select-card">
+        <h2 class="select-title">
+          <span class="select-num">1</span>
+          Please select the course
+        </h2>
+        <div class="form-group">
+          <label>Course</label>
+          <select name="course_id" onchange="this.form.submit()" class="select-input">
+            <option value="">-- เลือก course --</option>
+            <% courses.forEach(course => { %>
+              <option value="<%= course.id %>"
+                <%= selectedCourseId == course.id ? 'selected' : '' %>>
+                <%= course.code %> <%= course.name %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div class="select-arrow">&#x2794;</div>
+
+      <!-- Column 2: Section -->
+      <div class="select-card">
+        <h2 class="select-title">
+          <span class="select-num">2</span>
+          Please select the section
+        </h2>
+        <div class="form-group">
+          <label>Section</label>
+          <% if (sections.length > 0) { %>
+            <select name="section_id" class="select-input">
+              <% sections.forEach(sec => { %>
+                <option value="<%= sec.id %>"><%= sec.number %></option>
+              <% }) %>
+            </select>
+          <% } else { %>
+            <p class="select-placeholder">กรุณาเลือก Course ก่อน</p>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div class="select-arrow">&#x2794;</div>
+
+      <!-- Column 3: Activity -->
+      <div class="select-card">
+        <h2 class="select-title">
+          <span class="select-num">3</span>
+          Please select the activity
+        </h2>
+        <div class="form-group">
+          <label>Activity</label>
+          <select name="activity_id" class="select-input">
+            <% activities.forEach(act => { %>
+              <option value="<%= act.id %>"><%= act.name %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="confirm-bar">
+      <button type="submit" name="confirm" value="1" class="btn-primary btn-confirm"
+        <%= sections.length === 0 ? 'disabled' : '' %>>
+        Confirm
+      </button>
+    </div>
+  </form>
+</div>
