@@ -1,6 +1,7 @@
 const UserModel = require('../model/userModel');
 const CourseModel = require('../model/courseModel');
 const GroupModel = require('../model/groupModel');
+const EvaluationModel = require('../model/evaluationModel');
 const CMU_EMAIL_DOMAIN = '@cmu.ac.th';
 
 const authController = {
@@ -209,6 +210,73 @@ const authController = {
       console.error(err);
       res.redirect('/group');
     }
+  },
+
+  // GET evaluation
+  async showEvaluation(req, res) {
+    if (!req.session.userId) return res.redirect('/');
+    const { section_id, activity_id } = req.session.context || {};
+    console.log('=== showEvaluation ===');
+    console.log('context:', req.session.context);
+    console.log('activity_id:', activity_id);
+    if (!section_id || !activity_id) return res.redirect('/select');
+
+    try {
+      const student = await GroupModel.findStudent(req.session.username, section_id);
+      const group = await GroupModel.findGroupByStudent(student.id, section_id, activity_id);
+      if (!group) return res.redirect('/group');
+
+      const members = await GroupModel.getMembersByGroup(group.id);
+      const criteria = await EvaluationModel.getCriteriaByActivity(activity_id);
+      const scoreLevels = await EvaluationModel.getScoreLevelsByActivity(activity_id);
+      const alreadyEvaluated = await EvaluationModel.hasEvaluated(req.session.userId, group.id);
+
+      res.render('student/evaluation', {
+        members, criteria, scoreLevels, group,
+        alreadyEvaluated,
+        context: req.session.context,
+      });
+    } catch (err) {
+      console.error(err);
+      res.redirect('/group');
+    }
+  },
+
+  // POST evaluation
+  async submitEvaluation(req, res) {
+  if (!req.session.userId) return res.redirect('/');
+  try {
+    const { group_id } = req.body;
+
+    const records = [];
+    for (const key of Object.keys(req.body)) {
+      if (!key.startsWith('score_')) continue;
+      const parts = key.split('_');
+      if (parts.length !== 3) continue;
+      const evaluatedStudentId = Number(parts[1]);
+      const criteriaId = parts[2];
+      if (criteriaId === 'participate') continue;
+      records.push({
+        evaluatorId: req.session.userId,
+        groupId: Number(group_id),
+        evaluatedStudentId,
+        criteriaId: Number(criteriaId),
+        scoreLevelId: Number(req.body[key]),
+      });
+    }
+
+    await EvaluationModel.saveEvaluations(records);
+    res.redirect('/evaluation/success');
+  } catch (err) {
+    console.error(err);
+    res.redirect('/evaluation');
+  }
+},
+
+  // GET evaluation/success
+  showSuccess(req, res) {
+    if (!req.session.userId) return res.redirect('/');
+    res.render('student/success');
   },
 
 };

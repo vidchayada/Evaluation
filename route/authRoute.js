@@ -12,5 +12,8 @@ router.get('/group', authController.showGroup);
 router.get('/group/edit', authController.editGroup);
 router.post('/group/create', authController.createGroup);
 router.post('/group/update', authController.updateGroup);
+router.get('/evaluation', authController.showEvaluation);
+router.post('/evaluation', authController.submitEvaluation);
+router.get('/evaluation/success', authController.showSuccess);
 
 module.exports = router;

@@ -1,0 +1,57 @@
+<div class="page-wrapper">
+  <div class="eval-card animate-up">
+    <h2 class="eval-title"><em>Evaluation</em></h2>
+    <% if (alreadyEvaluated) { %>
+      <div class="flash flash--success">คุณได้ประเมินกลุ่มนี้ไปแล้ว</div>
+      <div class="confirm-bar" style="margin-top:24px;">
+        <a href="/select" class="btn-primary btn-confirm">Evaluate more</a>
+        <a href="/logout" class="btn-primary btn-confirm" style="background:#555;">Logout</a>
+      </div>
+    <% } else { %>
+    <form action="/evaluation" method="POST">
+      <input type="hidden" name="group_id" value="<%= group.id %>" />
+      <div class="eval-table-wrapper">
+        <table class="eval-table">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Participate</th>
+              <% criteria.forEach(function(c) { %>
+                <th><%= c.name %></th>
+              <% }) %>
+            </tr>
+          </thead>
+          <tbody>
+            <% members.forEach(function(member) { %>
+              <tr>
+                <td>
+                  <div class="member-name-cell"><%= member.full_name %></div>
+                </td>
+                <td>
+                  <select name="score_<%= member.id %>_participate" class="score-select">
+                        <% scoreLevels.forEach(function(sl) { %>
+                            <option value="<%= sl.id %>"><%= sl.label %></option>
+                        <% }) %>
+                  </select>
+                </td>
+                <% criteria.forEach(function(c) { %>
+                    <td>
+                        <select name="score_<%= member.id %>_<%= c.id %>" class="score-select">
+                        <% scoreLevels.forEach(function(sl) { %>
+                            <option value="<%= sl.id %>"><%= sl.label %></option>
+                        <% }) %>
+                        </select>
+                    </td>
+                <% }) %>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <div class="confirm-bar" style="margin-top:20px;">
+        <button type="submit" class="btn-primary btn-confirm">Confirm</button>
+      </div>
+    </form>
+    <% } %>
+  </div>
+</div>
