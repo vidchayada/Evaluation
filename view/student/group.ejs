@@ -1,0 +1,211 @@
+<div class="page-wrapper">
+
+  <div class="select-banner animate-up">
+    <p>now you are in</p>
+    <div class="context-tags">
+      <% if (context) { %>
+        <span class="ctx-tag">Course <%= context.course_id %></span>
+        <span class="ctx-tag">Section <%= context.section_id %></span>
+        <span class="ctx-tag">Activity <%= context.activity_id %></span>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (mode === 'norecord') { %>
+    <div class="flash flash--error"><%= message %></div>
+
+  <% } else if (mode === 'create') { %>
+  <!-- create group -->
+  <div class="group-layout animate-up">
+    <!-- Left: student list -->
+    <div class="student-list-card" id="studentPool">
+      <h3 class="student-list-title">List of students</h3>
+      <p class="student-list-desc">
+        To create or edit the list of names in a group, please drag the names into
+        the group box on the right. If you want to remove a name, please click the
+        'x' button next to the name.
+      </p>
+      <div class="student-list" id="poolList">
+        <% allStudents.forEach(s => { %>
+          <div class="student-item" draggable="true"
+               data-id="<%= s.id %>" data-name="<%= s.full_name %>">
+            <%= s.full_name %>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+
+    <form action="/group/create" method="POST" class="group-form-card" id="groupForm">
+      <h2 class="group-form-title"><em>Create your group</em></h2>
+      <div class="form-group">
+        <label>Group name</label>
+        <input type="text" name="group_name" placeholder="Your group name"
+               class="select-input" required />
+      </div>
+      <div class="group-drop-zone" id="dropZone">
+        <!-- dragged members appear here -->
+      </div>
+      <div id="memberInputs"></div>
+      <div class="confirm-bar">
+        <button type="submit" class="btn-primary btn-confirm">Create</button>
+      </div>
+    </form>
+  </div>
+
+  <% } else if (mode === 'show') { %>
+
+  <!-- show -->
+  <div class="group-layout animate-up">
+    <div class="student-list-card" id="studentPool">
+      <h3 class="student-list-title">List of students</h3>
+      <p class="student-list-desc">
+        To create or edit the list of names in a group, please drag the names into
+        the group box on the right. If you want to remove a name, please click the
+        'x' button next to the name.
+      </p>
+      <div class="student-list">
+        <% allStudents.forEach(s => { %>
+          <div class="student-item"><%= s.full_name %></div>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="group-form-card">
+      <h2 class="group-form-title"><em>This is your group</em></h2>
+      <div class="form-group">
+        <label>Group name</label>
+        <p class="group-name-display"><%= group.name %></p>
+      </div>
+      <div class="group-drop-zone static">
+        <% members.forEach(m => { %>
+          <div class="member-item static"><%= m.full_name %></div>
+        <% }) %>
+      </div>
+      <div class="confirm-bar" style="gap:12px;">
+        <a href="/group/edit" class="btn-primary btn-confirm">Edit</a>
+      </div>
+    </div>
+  </div>
+  <div class="confirm-bar" style="max-width:960px;width:100%;margin-top:12px;">
+    <button class="btn-primary btn-confirm">Next</button>
+  </div>
+
+  <% } else if (mode === 'edit') { %>
+
+  <!-- edit -->
+  <div class="group-layout animate-up">
+    <div class="student-list-card">
+      <h3 class="student-list-title">List of students</h3>
+      <p class="student-list-desc">
+        To create or edit the list of names in a group, please drag the names into
+        the group box on the right. If you want to remove a name, please click the
+        'x' button next to the name.
+      </p>
+      <div class="student-list" id="poolList">
+        <% allStudents.forEach(s => { %>
+          <% const inGroup = members.some(m => m.id === s.id); %>
+          <% if (!inGroup) { %>
+            <div class="student-item" draggable="true"
+                 data-id="<%= s.id %>" data-name="<%= s.full_name %>">
+              <%= s.full_name %>
+            </div>
+          <% } %>
+        <% }) %>
+      </div>
+    </div>
+
+    <form action="/group/update" method="POST" class="group-form-card" id="groupForm">
+      <h2 class="group-form-title"><em>Edit your group</em></h2>
+      <input type="hidden" name="group_id" value="<%= group.id %>" />
+      <div class="form-group">
+        <label>Group name</label>
+        <input type="text" name="group_name" value="<%= group.name %>"
+               class="select-input" required />
+      </div>
+      <div class="group-drop-zone" id="dropZone">
+        <% members.forEach(m => { %>
+          <div class="member-item" data-id="<%= m.id %>" data-name="<%= m.full_name %>">
+            <%= m.full_name %>
+            <button type="button" class="remove-btn"
+                    onclick="removeMember(this, '<%= m.id %>', '<%= m.full_name %>')">&#x2715;</button>
+          </div>
+        <% }) %>
+      </div>
+      <div id="memberInputs">
+        <% members.forEach(m => { %>
+          <input type="hidden" name="member_ids" value="<%= m.id %>" id="inp_<%= m.id %>" />
+        <% }) %>
+      </div>
+      <div class="confirm-bar">
+        <button type="submit" class="btn-primary btn-confirm">Confirm</button>
+      </div>
+    </form>
+  </div>
+  <% } %>
+</div>
+
+<script>
+let draggedId = null;
+let draggedName = null;
+
+document.querySelectorAll('.student-item[draggable]').forEach(item => {
+  item.addEventListener('dragstart', e => {
+    draggedId = item.dataset.id;
+    draggedName = item.dataset.name;
+    item.style.opacity = '0.4';
+  });
+  item.addEventListener('dragend', e => {
+    item.style.opacity = '1';
+  });
+});
+
+const dropZone = document.getElementById('dropZone');
+if (dropZone) {
+  dropZone.addEventListener('dragover', e => e.preventDefault());
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    if (!draggedId) return;
+
+    // duplication case
+    if (dropZone.querySelector(`[data-id="${draggedId}"]`)) return;
+
+    // drop zone
+    const el = document.createElement('div');
+    el.className = 'member-item';
+    el.dataset.id = draggedId;
+    el.dataset.name = draggedName;
+    el.innerHTML = `${draggedName}
+      <button type="button" class="remove-btn"
+        onclick="removeMember(this,'${draggedId}','${draggedName}')">&#x2715;</button>`;
+    dropZone.appendChild(el);
+
+    // hidden input
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'member_ids';
+    input.value = draggedId;
+    input.id = `inp_${draggedId}`;
+    document.getElementById('memberInputs').appendChild(input);
+
+    // hide item in pool
+    const poolItem = document.querySelector(`#poolList [data-id="${draggedId}"]`);
+    if (poolItem) poolItem.style.display = 'none';
+
+    draggedId = null;
+    draggedName = null;
+  });
+}
+
+function removeMember(btn, id, name) {
+  // remove from drop zone
+  btn.closest('.member-item').remove();
+
+  // delete hidden input
+  const inp = document.getElementById(`inp_${id}`);
+  if (inp) inp.remove();
+
+  // show item in pool
+  const poolItem = document.querySelector(`#poolList [data-id="${id}"]`);
+  if (poolItem) poolItem.style.display = '';
+}
+</script>

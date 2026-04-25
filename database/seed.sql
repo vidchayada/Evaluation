@@ -1,4 +1,3 @@
--- ตัวอย่าง seed (optional)
 INSERT INTO users (username, email, password) VALUES
 ('admin', 'admin@cmu.ac.th', '$2b$10$examplehashedpassword');
 
@@ -17,3 +16,21 @@ INSERT INTO activities (name) VALUES
 ('presentation'),
 ('case study'),
 ('simulation');
+
+
+
+-- ตัวอย่างนักศึกษา ลบออกตอนใช้จริง
+
+
+
+INSERT INTO students (student_id, full_name, section_id) VALUES
+('640610001', 'Hamumu',     1),
+('640610002', 'Tsraitsrai', 1),
+('640610003', 'Muji',       1),
+('640610004', 'Aeae',       1),
+('640610005', 'Cheche',     1),
+('640610006', 'Nhunim',     1),
+('640610007', 'Namapo',     1),
+('640610008', 'Namotassa',  1),
+('640610009', 'Pakkawatto', 1),
+('640610010', 'Arahato',    1);
