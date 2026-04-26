@@ -1,0 +1,204 @@
+<div class="admin-page">
+  <div class="admin-card animate-up">
+    <div class="admin-card-header">
+      <h2 class="admin-card-title">Courses</h2>
+      <button class="btn-add" onclick="openModal('createModal')">+</button>
+    </div>
+
+    <div class="course-list">
+      <% if (courses.length === 0) { %>
+        <p style="color:#aab3cc; text-align:center; padding:40px;">
+          ยังไม่มี course กรุณากด + เพื่อเพิ่ม
+        </p>
+      <% } %>
+      <% courses.forEach(function(course) { %>
+        <div class="course-item">
+          <div class="course-info">
+            <p class="course-name"><%= course.code %> <%= course.name %></p>
+            <p class="course-teacher">Teacher <%= course.teacher_name %></p>
+            <p class="course-meta">Total section : <%= course.total_sections %></p>
+          </div>
+          <div class="course-actions">
+            <a href="/admin/courses/<%= course.id %>/edit" class="btn-primary btn-edit">Edit</a>
+            <form action="/admin/courses/delete" method="POST" style="display:inline;"
+                  onsubmit="return confirm('ลบ course นี้?')">
+              <input type="hidden" name="course_id" value="<%= course.id %>" />
+              <button type="submit" class="btn-delete">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6l-1 14H6L5 6"/>
+                  <path d="M10 11v6M14 11v6"/>
+                  <path d="M9 6V4h6v2"/>
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="createModal" onclick="closeModalOutside(event,'createModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Create courses</h2>
+      <button class="modal-close" onclick="closeModal('createModal')">&#x2715;</button>
+    </div>
+
+    <form action="/admin/courses/create" method="POST" enctype="multipart/form-data" id="createForm">
+      <div class="form-group">
+        <label>Course name</label>
+        <input type="text" name="course_name" placeholder="etc. 101xxx Fundamental English"
+               class="select-input" required />
+      </div>
+      <div class="form-group">
+        <label>Teacher name</label>
+        <input type="text" name="teacher_name" placeholder="Teacher name"
+               class="select-input" required />
+      </div>
+
+      <div class="modal-section-header">
+        <h3 class="modal-subtitle">Section of this course</h3>
+        <button type="button" class="btn-add-sm" onclick="addSection()">+</button>
+      </div>
+
+      <div id="sectionContainer"></div>
+      <input type="hidden" name="section_count" id="sectionCount" value="0" />
+
+      <div class="confirm-bar" style="margin-top:20px;">
+        <button type="submit" class="btn-primary btn-confirm">Create</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let sectionIndex = 0;
+
+function addSection() {
+  const idx = sectionIndex++;
+  document.getElementById('sectionCount').value = sectionIndex;
+
+  const div = document.createElement('div');
+  div.className = 'section-block';
+  div.id = `section_${idx}`;
+  div.innerHTML = `
+    <div class="section-block-header">
+      <h4>Section ${idx + 1}</h4>
+      <em style="font-size:0.78rem;color:#aab3cc;">Upload list of student</em>
+    </div>
+    <label class="file-upload-zone" for="student_file_${idx}">
+      <input type="file" id="student_file_${idx}" name="student_file_${idx}"
+             accept=".xlsx,.xls" style="display:none"
+             onchange="showFileName(this, 'student_label_${idx}')"/>
+      <div id="student_label_${idx}" class="file-upload-inner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="36" height="36">
+          <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
+          <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/>
+        </svg>
+      </div>
+    </label>
+
+    <div class="activities-section">
+      <div class="activities-header">
+        <span>Activities</span>
+        <input type="text" placeholder="Activity name" id="act_input_${idx}"
+               class="select-input act-input"/>
+        <button type="button" class="btn-primary btn-sm"
+                onclick="addActivity(${idx})">Add</button>
+        <span style="margin-left:8px;font-size:0.8rem;color:#aab3cc;">
+          Upload activity criteria
+        </span>
+        <select class="select-input act-select" id="act_select_${idx}">
+        </select>
+      </div>
+      <div class="activities-body" id="acts_body_${idx}">
+        <div class="act-list" id="act_list_${idx}"></div>
+        <div class="act-criteria-files" id="act_criteria_${idx}"></div>
+      </div>
+    </div>
+  `;
+  document.getElementById('sectionContainer').appendChild(div);
+}
+
+function showFileName(input, labelId) {
+  const label = document.getElementById(labelId);
+  if (input.files[0]) {
+    label.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.5" 
+           width="32" height="32">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <span style="font-size:0.78rem;color:#555;">${input.files[0].name}</span>`;
+  }
+}
+
+let actCounts = {};
+
+function addActivity(secIdx) {
+  const actInput = document.getElementById(`act_input_${secIdx}`);
+  const actName = actInput.value.trim();
+  if (!actName) return;
+
+  if (!actCounts[secIdx]) actCounts[secIdx] = 0;
+  const actIdx = actCounts[secIdx]++;
+
+  const listEl = document.getElementById(`act_list_${secIdx}`);
+  const tag = document.createElement('div');
+  tag.className = 'act-tag';
+  tag.innerHTML = `
+    <input type="hidden" name="activities[${secIdx}][]" value="${actName}"/>
+    <span>${actName}</span>
+    <button type="button" onclick="this.parentElement.remove();
+      document.getElementById('criteria_block_${secIdx}_${actIdx}').remove()">
+      &#x2715;
+    </button>`;
+  listEl.appendChild(tag);
+
+  const criteriaEl = document.getElementById(`act_criteria_${secIdx}`);
+  const block = document.createElement('div');
+  block.id = `criteria_block_${secIdx}_${actIdx}`;
+  block.className = 'criteria-file-block';
+  block.innerHTML = `
+    <label class="file-upload-zone file-upload-sm"
+           for="criteria_file_${secIdx}_${actIdx}">
+      <input type="file" id="criteria_file_${secIdx}_${actIdx}"
+             name="criteria_file_${secIdx}_${actIdx}"
+             accept=".xlsx,.xls" style="display:none"
+             onchange="showFileName(this, 'criteria_label_${secIdx}_${actIdx}')"/>
+      <div id="criteria_label_${secIdx}_${actIdx}" class="file-upload-inner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+             width="28" height="28">
+          <polyline points="16 16 12 12 8 16"/>
+          <line x1="12" y1="12" x2="12" y2="21"/>
+          <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/>
+        </svg>
+      </div>
+    </label>`;
+  criteriaEl.appendChild(block);
+
+  const sel = document.getElementById(`act_select_${secIdx}`);
+  const opt = document.createElement('option');
+  opt.value = actName;
+  opt.textContent = actName;
+  sel.appendChild(opt);
+
+  actInput.value = '';
+}
+
+function openModal(id) {
+  document.getElementById(id).style.display = 'flex';
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+function closeModalOutside(e, id) {
+  if (e.target.id === id) closeModal(id);
+}
+
+addSection();
+</script>

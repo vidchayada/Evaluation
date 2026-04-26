@@ -8,7 +8,14 @@
   <link rel="stylesheet" href="/css/admin.css" />
 </head>
 <body class="admin-body">
-  <header class="site-header admin-header">
+  <header class="admin-header">
+    <% if (typeof adminId !== 'undefined' && adminId || typeof username !== 'undefined' && username) { %>
+    <nav class="admin-nav">
+      <a href="/admin/courses" class="nav-link">Courses&Section</a>
+      <a href="/admin/scores" class="nav-link">Viewing Score</a>
+      <a href="/admin/students" class="nav-link">Student</a>
+    </nav>
+    <% } else { %>
     <div class="logo">
       <svg class="logo-icon" viewBox="0 0 40 32" fill="none">
         <rect x="1" y="1" width="17" height="23" rx="2" stroke="#1a1a2e" stroke-width="2.5" fill="none"/>
@@ -21,8 +28,7 @@
         <span class="logo-bottom">Evaluation</span>
       </div>
     </div>
-
-    <!-- Teacher badge มุมขวาบน -->
+    <% } %>
     <div class="teacher-badge">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="M12 20h9"/>
@@ -31,6 +37,13 @@
       <span>Teacher</span>
     </div>
   </header>
+
+  <% if (typeof success !== 'undefined' && success && success.length > 0) { %>
+    <div class="flash flash--success"><%= success[0] %></div>
+  <% } %>
+  <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
+    <div class="flash flash--error"><%= error[0] %></div>
+  <% } %>
 
   <main><%- body %></main>
 </body>
