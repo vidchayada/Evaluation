@@ -30,7 +30,7 @@ app.use((req, res, next) => {
   next();
 });
 
-const authRoute = require('./route/authRoute');
+const authRoute = require('./route/stuRoute');
 app.use('/', authRoute);
 
 const PORT = process.env.PORT || 3000;
