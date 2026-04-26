@@ -1,0 +1,45 @@
+.admin-body {
+  background: linear-gradient(
+    135deg,
+    #c9b8e8,
+    #d8c8f0,
+    #f5f0d0,
+    #d8c8f0,
+    #c9b8e8
+  );
+  background-size: 400% 400%;
+  animation: gradientShift 10s ease infinite;
+}
+
+/* Teacher badge */
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.teacher-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Georgia', serif;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+}
+
+.teacher-badge svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Admin login card — single card กลางจอ */
+.admin-login-card {
+  width: 100%;
+  max-width: 340px;
+  background: rgba(255,255,255,0.72);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255,255,255,0.5);
+  border-radius: 20px;
+  padding: 36px 32px;
+  box-shadow: 0 8px 40px rgba(120,80,160,0.12);
+}

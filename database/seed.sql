@@ -40,3 +40,6 @@ INSERT INTO score_levels (label, value, activity_id) VALUES
 ('1', 1, 2), ('2', 2, 2), ('3', 3, 2), ('4', 4, 2), ('5', 5, 2),
 ('1', 1, 3), ('2', 2, 3), ('3', 3, 3), ('4', 4, 3), ('5', 5, 3),
 ('1', 1, 4), ('2', 2, 4), ('3', 3, 4), ('4', 4, 4), ('5', 5, 4);
+
+INSERT INTO admins (username, password) VALUES
+('admin', '$2b$10$W4iJu2q0HNE/SMNl.LrdmupDOddW8j2OFB4Q6kO0WCKNdjxgtwoDS');

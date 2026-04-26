@@ -52,7 +52,6 @@ CREATE TABLE IF NOT EXISTS group_members (
   FOREIGN KEY (student_id) REFERENCES students(id)
 );
 
--- เกณฑ์การประเมิน (admin กำหนด)
 CREATE TABLE IF NOT EXISTS criteria (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(200) NOT NULL,
@@ -60,7 +59,6 @@ CREATE TABLE IF NOT EXISTS criteria (
   FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE
 );
 
--- ระดับคะแนน (admin กำหนด)
 CREATE TABLE IF NOT EXISTS score_levels (
   id INT AUTO_INCREMENT PRIMARY KEY,
   label VARCHAR(50) NOT NULL,
@@ -69,12 +67,11 @@ CREATE TABLE IF NOT EXISTS score_levels (
   FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE
 );
 
--- ผลการประเมิน
 CREATE TABLE IF NOT EXISTS evaluations (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  evaluator_id INT NOT NULL,        -- users.id คนที่ประเมิน
+  evaluator_id INT NOT NULL,       
   group_id INT NOT NULL,
-  evaluated_student_id INT NOT NULL, -- students.id คนที่ถูกประเมิน
+  evaluated_student_id INT NOT NULL, 
   criteria_id INT NOT NULL,
   score_level_id INT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -83,4 +80,11 @@ CREATE TABLE IF NOT EXISTS evaluations (
   FOREIGN KEY (evaluated_student_id) REFERENCES students(id),
   FOREIGN KEY (criteria_id) REFERENCES criteria(id),
   FOREIGN KEY (score_level_id) REFERENCES score_levels(id)
+);
+
+CREATE TABLE IF NOT EXISTS admins (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(100) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

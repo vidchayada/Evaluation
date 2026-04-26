@@ -1,0 +1,61 @@
+<div class="page-wrapper">
+  <% if (error && error.length > 0) { %>
+    <div class="flash flash--error"><%= error[0] %></div>
+  <% } %>
+
+  <div class="admin-login-card animate-up">
+    <h2 class="card-title">Log in</h2>
+    <form action="/admin/login" method="POST" class="auth-form">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="Your username" required />
+      </div>
+      <div class="form-group password-group">
+        <label>Password</label>
+        <input type="password" id="pw-admin" name="password"
+               placeholder="Your password" required />
+        <button type="button" class="toggle-pw" onclick="togglePw('pw-admin', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+      <button type="submit" class="btn-primary">Log in</button>
+    </form>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer-info animate-up">
+    <div class="footer-left">
+      <p>This questionnaire is for selected Nursing Faculty courses only.
+         Unauthorized users are not allowed. Please do not share this form.</p>
+    </div>
+    <div class="footer-right">
+      <p>For any issues or inquiries, please contact...</p>
+      <p class="contact-item">
+        <svg class="contact-icon" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+        xxxx@gmail.com
+      </p>
+      <p class="contact-item">
+        <svg class="contact-icon" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+          <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.22 2.18 2 2 0 012.18 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 7.09A16 16 0 0013 13.09l.55-.55a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/>
+        </svg>
+        XXX-XXX-XXXX
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePw(id, btn) {
+  const input = document.getElementById(id);
+  input.type = input.type === 'password' ? 'text' : 'password';
+  btn.style.opacity = input.type === 'text' ? '0.4' : '1';
+}
+</script>

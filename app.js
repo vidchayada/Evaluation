@@ -33,6 +33,9 @@ app.use((req, res, next) => {
 const authRoute = require('./route/stuRoute');
 app.use('/', authRoute);
 
+const adminRoute = require('./route/adminRoute');
+app.use('/admin', adminRoute);
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
