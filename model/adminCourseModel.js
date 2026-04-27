@@ -148,7 +148,7 @@ const AdminCourseModel = {
     await db.query('DELETE FROM courses WHERE id = ?', [courseId]);
   },
 
-  async updateCourse({ id, name, teacher_name }) {
+   async updateCourse({ id, name, teacher_name }) {
     const parts = name.trim().split(' ');
     const code = parts[0] || name;
     const courseName = parts.slice(1).join(' ') || name;
@@ -156,6 +156,156 @@ const AdminCourseModel = {
       'UPDATE courses SET code = ?, name = ?, teacher_name = ? WHERE id = ?',
       [code, courseName, teacher_name, id]
     );
+  },
+
+  async deleteSectionById(sectionId) {
+    await db.query('DELETE FROM sections WHERE id = ?', [sectionId]);
+  },
+
+  async deleteActivityFromSection(sectionId, activityId) {
+    await db.query(
+      'DELETE FROM section_activities WHERE section_id = ? AND activity_id = ?',
+      [sectionId, activityId]
+    );
+    await db.query('DELETE FROM criteria WHERE activity_id = ?', [activityId]);
+    await db.query('DELETE FROM score_levels WHERE activity_id = ?', [activityId]);
+  },
+
+  async addSection(courseId, number, studentFilePath) {
+    const conn = await db.getConnection();
+    try {
+      await conn.beginTransaction();
+      const [result] = await conn.query(
+        'INSERT INTO sections (course_id, number) VALUES (?, ?)',
+        [courseId, number]
+      );
+      const sectionId = result.insertId;
+      if (studentFilePath) {
+        const students = AdminCourseModel.parseStudentExcel(studentFilePath);
+        for (const stu of students) {
+          await conn.query(
+            'INSERT INTO students (student_id, full_name, section_id) VALUES (?, ?, ?)',
+            [stu.student_id, stu.full_name, sectionId]
+          );
+        }
+      }
+      await conn.commit();
+      return sectionId;
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
+    }
+  },
+
+  async reuploadStudents(sectionId, studentFilePath) {
+    const conn = await db.getConnection();
+    try {
+      await conn.beginTransaction();
+      await conn.query('DELETE FROM students WHERE section_id = ?', [sectionId]);
+      if (studentFilePath) {
+        const students = AdminCourseModel.parseStudentExcel(studentFilePath);
+        for (const stu of students) {
+          await conn.query(
+            'INSERT INTO students (student_id, full_name, section_id) VALUES (?, ?, ?)',
+            [stu.student_id, stu.full_name, sectionId]
+          );
+        }
+      }
+      await conn.commit();
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
+    }
+  },
+
+  async addActivityToSection(sectionId, actName, criteriaFilePath) {
+    const conn = await db.getConnection();
+    try {
+      await conn.beginTransaction();
+      let [actRows] = await conn.query(
+        'SELECT id FROM activities WHERE name = ?', [actName]
+      );
+      let activityId;
+      if (actRows.length > 0) {
+        activityId = actRows[0].id;
+      } else {
+        const [actResult] = await conn.query(
+          'INSERT INTO activities (name) VALUES (?)', [actName]
+        );
+        activityId = actResult.insertId;
+      }
+      await conn.query(
+        'INSERT IGNORE INTO section_activities (section_id, activity_id) VALUES (?, ?)',
+        [sectionId, activityId]
+      );
+      if (criteriaFilePath) {
+        const criteriaList = AdminCourseModel.parseCriteriaExcel(criteriaFilePath);
+        await conn.query('DELETE FROM criteria WHERE activity_id = ?', [activityId]);
+        await conn.query('DELETE FROM score_levels WHERE activity_id = ?', [activityId]);
+        for (const c of criteriaList) {
+          await conn.query(
+            'INSERT INTO criteria (name, max_score, activity_id) VALUES (?, ?, ?)',
+            [c.criteria_name, c.max_score || 5, activityId]
+          );
+          const max = c.max_score || 5;
+          for (let v = 1; v <= max; v++) {
+            await conn.query(
+              'INSERT INTO score_levels (label, value, activity_id) VALUES (?, ?, ?)',
+              [String(v), v, activityId]
+            );
+          }
+        }
+      }
+      await conn.commit();
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
+    }
+  },
+
+  async reuploadCriteria(activityId, criteriaFilePath) {
+    const conn = await db.getConnection();
+    try {
+      await conn.beginTransaction();
+      await conn.query('DELETE FROM criteria WHERE activity_id = ?', [activityId]);
+      await conn.query('DELETE FROM score_levels WHERE activity_id = ?', [activityId]);
+      const criteriaList = AdminCourseModel.parseCriteriaExcel(criteriaFilePath);
+      for (const c of criteriaList) {
+        await conn.query(
+          'INSERT INTO criteria (name, max_score, activity_id) VALUES (?, ?, ?)',
+          [c.criteria_name, c.max_score || 5, activityId]
+        );
+        const max = c.max_score || 5;
+        for (let v = 1; v <= max; v++) {
+          await conn.query(
+            'INSERT INTO score_levels (label, value, activity_id) VALUES (?, ?, ?)',
+            [String(v), v, activityId]
+          );
+        }
+      }
+      await conn.commit();
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
+    }
+  },
+
+  async renumberSections(courseId) {
+    const [sections] = await db.query(
+      'SELECT id FROM sections WHERE course_id = ? ORDER BY id ASC',
+      [courseId]
+    );
+    for (let i = 0; i < sections.length; i++) {
+      await db.query('UPDATE sections SET number = ? WHERE id = ?', [i + 1, sections[i].id]);
+    }
   },
 };
 

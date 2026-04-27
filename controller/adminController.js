@@ -1,3 +1,4 @@
+const db = require('../config/db');
 const AdminModel = require('../model/adminModel');
 const AdminCourseModel = require('../model/adminCourseModel');
 
@@ -103,35 +104,139 @@ const adminController = {
 
   // GET admin/courses/:id/edit
   async showEditCourse(req, res) {
-    if (!req.session.adminId) return res.redirect('/admin');
+  if (!req.session.adminId) return res.redirect('/admin');
+  try {
     const course = await AdminCourseModel.getCourseById(req.params.id);
     const sections = await AdminCourseModel.getSectionsByCourse(req.params.id);
-    const allActivities = await AdminCourseModel.getAllActivities();
+
+    const sectionActivities = {};
+    for (const sec of sections) {
+      sectionActivities[sec.id] = await AdminCourseModel.getActivitiesBySection(sec.id);
+    }
+
     res.render('admin/editCourse', {
       layout: 'layouts/admin',
-      course, sections, allActivities,
+      course, sections, sectionActivities,
       username: req.session.adminUsername,
     });
-  },
+  } catch (err) {
+    console.error(err);
+    res.redirect('/admin/courses');
+  }
+},
 
   // POST admin/courses/:id/update
   async updateCourse(req, res) {
-    if (!req.session.adminId) return res.redirect('/admin');
-    try {
-      const { course_name, teacher_name } = req.body;
-      await AdminCourseModel.updateCourse({
-        id: req.params.id,
-        name: course_name,
-        teacher_name,
-      });
-      req.flash('success', 'แก้ไข Course สำเร็จ');
-      res.redirect('/admin/courses');
-    } catch (err) {
-      console.error(err);
-      req.flash('error', 'เกิดข้อผิดพลาด');
-      res.redirect('/admin/courses');
+  if (!req.session.adminId) return res.redirect('/admin');
+  try {
+    const courseId = req.params.id;
+    const { course_name, teacher_name,
+            delete_section_ids, delete_activity_ids,
+            existing_section_ids, new_section_indices,
+            new_activities, criteria_reupload } = req.body;
+    const files = req.files || {};
+
+    await AdminCourseModel.updateCourse({
+      id: courseId, name: course_name, teacher_name
+    });
+
+    if (delete_section_ids) {
+      const ids = Array.isArray(delete_section_ids)
+        ? delete_section_ids : [delete_section_ids];
+      for (const sid of ids) {
+        await AdminCourseModel.deleteSectionById(sid);
+      }
     }
-  },
+
+    if (delete_activity_ids) {
+      const ids = Array.isArray(delete_activity_ids)
+        ? delete_activity_ids : [delete_activity_ids];
+      // ต้องรู้ section_id ด้วย — ดึงจาก section_activities
+      for (const aid of ids) {
+        const [rows] = await db.query(
+          'SELECT section_id FROM section_activities WHERE activity_id = ?', [aid]
+        );
+        if (rows.length > 0) {
+          await AdminCourseModel.deleteActivityFromSection(rows[0].section_id, aid);
+        }
+      }
+    }
+
+    if (existing_section_ids) {
+      const sids = Array.isArray(existing_section_ids)
+        ? existing_section_ids : [existing_section_ids];
+      for (let i = 0; i < sids.length; i++) {
+        const sid = sids[i];
+        const studentFile = files[`student_file_${i}`]?.[0];
+        if (studentFile) {
+          await AdminCourseModel.reuploadStudents(sid, studentFile.path);
+        }
+      }
+    }
+
+    if (criteria_reupload) {
+      for (const [secId, acts] of Object.entries(criteria_reupload)) {
+        for (const [actId, _] of Object.entries(acts)) {
+          const fileKey = `criteria_file_${secId}_${actId}`;
+          const criteriaFile = files[fileKey]?.[0];
+          if (criteriaFile) {
+            await AdminCourseModel.reuploadCriteria(actId, criteriaFile.path);
+          }
+        }
+      }
+    }
+
+    const sections = await AdminCourseModel.getSectionsByCourse(courseId);
+    const nextSectionNum = sections.length + 1;
+
+    if (new_section_indices) {
+      const indices = Array.isArray(new_section_indices)
+        ? new_section_indices : [new_section_indices];
+      for (let k = 0; k < indices.length; k++) {
+        const idx = indices[k];
+        const studentFile = files[`student_file_${idx}`]?.[0];
+        const newSectionId = await AdminCourseModel.addSection(
+          courseId, nextSectionNum + k, studentFile?.path || null
+        );
+
+        const actNames = new_activities?.[idx];
+        if (actNames) {
+          const names = Array.isArray(actNames) ? actNames : [actNames];
+          for (let j = 0; j < names.length; j++) {
+            const criteriaFile = files[`criteria_file_new_${idx}_${j}`]?.[0];
+            await AdminCourseModel.addActivityToSection(
+              newSectionId, names[j], criteriaFile?.path || null
+            );
+          }
+        }
+      }
+    }
+
+    if (existing_section_ids && new_activities) {
+      const sids = Array.isArray(existing_section_ids)
+        ? existing_section_ids : [existing_section_ids];
+      for (let i = 0; i < sids.length; i++) {
+        const actNames = new_activities[i];
+        if (!actNames) continue;
+        const names = Array.isArray(actNames) ? actNames : [actNames];
+        for (let j = 0; j < names.length; j++) {
+          const criteriaFile = files[`criteria_file_new_${i}_${j}`]?.[0];
+          await AdminCourseModel.addActivityToSection(
+            sids[i], names[j], criteriaFile?.path || null
+          );
+        }
+      }
+    }
+
+    await AdminCourseModel.renumberSections(courseId);
+    req.flash('success', 'แก้ไข Course สำเร็จ');
+    res.redirect('/admin/courses');
+  } catch (err) {
+    console.error(err);
+    req.flash('error', 'เกิดข้อผิดพลาด: ' + err.message);
+    res.redirect(`/admin/courses/${req.params.id}/edit`);
+  }
+},
 };
 
 module.exports = adminController;

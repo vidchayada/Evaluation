@@ -1,8 +1,6 @@
 <div class="admin-page">
-  <div class="modal-overlay" style="display:flex; position:relative; 
-       background:none; align-items:flex-start; justify-content:center; 
-       padding:20px 0;">
-    <div class="modal-box" style="max-height:80vh; overflow-y:auto;">
+  <div style="display:flex; justify-content:center; padding:20px 0;">
+    <div class="modal-box" style="max-height:85vh; overflow-y:auto; position:relative;">
       <div class="modal-header">
         <h2 class="modal-title">Edit courses</h2>
         <a href="/admin/courses" class="modal-close">&#x2715;</a>
@@ -10,6 +8,7 @@
 
       <form action="/admin/courses/<%= course.id %>/update" method="POST"
             enctype="multipart/form-data">
+
         <div class="form-group">
           <label>Course name</label>
           <input type="text" name="course_name"
@@ -25,59 +24,118 @@
 
         <div class="modal-section-header">
           <h3 class="modal-subtitle">Section of this course</h3>
-          <button type="button" class="btn-add-sm">+</button>
+          <button type="button" class="btn-add-sm" onclick="addEditSection()">+</button>
         </div>
 
-        <% sections.forEach(function(sec, i) { %>
-        <div class="section-block">
-          <div class="section-block-header">
-            <h4>Section <%= sec.number %></h4>
-            <em style="font-size:0.78rem;color:#aab3cc;">reupload list of student</em>
-          </div>
-          <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
-            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.5"
-                   width="32" height="32">
-                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-              </svg>
-              <span style="font-size:0.7rem;color:#aab3cc;">list... .xlsx</span>
+        <div id="editSectionContainer">
+          <% sections.forEach(function(sec, i) { %>
+          <div class="section-block" id="edit_section_<%= i %>">
+            <div class="section-block-header">
+              <h4>Section <%= i + 1 %></h4>
+              <em style="font-size:0.78rem;color:#aab3cc;">reupload list of student</em>
+              <button type="button" class="btn-delete-section"
+                      onclick="removeEditSection(<%= i %>, <%= sec.id %>)">
+                &#x2715; ลบ section
+              </button>
+              <input type="hidden" name="existing_section_ids[]" value="<%= sec.id %>"/>
             </div>
-            <label class="file-upload-zone file-upload-sm" style="flex:1;"
-                   for="student_file_<%= i %>">
-              <input type="file" id="student_file_<%= i %>"
-                     name="student_file_<%= i %>"
-                     accept=".xlsx,.xls" style="display:none"/>
-              <div class="file-upload-inner">
-                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+
+            <!-- Student file -->
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.5"
                      width="28" height="28">
-                  <polyline points="16 16 12 12 8 16"/>
-                  <line x1="12" y1="12" x2="12" y2="21"/>
-                  <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/>
+                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
                 </svg>
+                <span style="font-size:0.7rem;color:#aab3cc;">list... .xlsx</span>
               </div>
-            </label>
-          </div>
+              <label class="file-upload-zone file-upload-sm" style="flex:1;"
+                     for="student_file_<%= i %>">
+                <input type="file" id="student_file_<%= i %>"
+                       name="student_file_<%= i %>"
+                       accept=".xlsx,.xls" style="display:none"
+                       onchange="showEditFileName(this, 'stu_label_<%= i %>')"/>
+                <div id="stu_label_<%= i %>" class="file-upload-inner">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+                       width="24" height="24">
+                    <polyline points="16 16 12 12 8 16"/>
+                    <line x1="12" y1="12" x2="12" y2="21"/>
+                    <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/>
+                  </svg>
+                </div>
+              </label>
+            </div>
 
-          <div class="activities-section">
-            <div class="activities-header">
-              <span>Activities</span>
-              <input type="text" placeholder="Activity name"
-                     class="select-input act-input" id="act_input_edit_<%= i %>"/>
-              <button type="button" class="btn-primary btn-sm"
-                      onclick="addActivityEdit(<%= i %>)">Add</button>
-              <span style="margin-left:8px;font-size:0.8rem;color:#aab3cc;">
-                reupload activity criteria
-              </span>
-              <select class="select-input act-select"></select>
+            <!-- Activities -->
+            <div class="activities-section">
+              <div class="activities-header">
+                <span style="font-weight:600;">Activities</span>
+                <input type="text" placeholder="Activity name"
+                       class="select-input act-input" id="act_input_edit_<%= i %>"/>
+                <button type="button" class="btn-primary btn-sm"
+                        onclick="addEditActivity(<%= i %>)">Add</button>
+                <span style="font-size:0.8rem;color:#aab3cc;">reupload activity criteria</span>
+              </div>
+
+              <!-- existing activities -->
+              <div id="act_rows_edit_<%= i %>" class="act-rows">
+                <%
+                  var secActs = sectionActivities[sec.id] || [];
+                  secActs.forEach(function(act, j) {
+                %>
+                <div class="act-row" id="act_row_edit_<%= i %>_existing_<%= j %>">
+                  <div class="act-row-left">
+                    <input type="hidden" name="existing_activities[<%= sec.id %>][]"
+                           value="<%= act.id %>"/>
+                    <div class="act-tag">
+                      <span><%= act.name %></span>
+                      <button type="button"
+                        onclick="removeEditActivity(<%= i %>, 'existing_<%= j %>', <%= act.id %>)">
+                        &#x2715;
+                      </button>
+                    </div>
+                  </div>
+                  <div class="act-row-right">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <div style="display:flex;flex-direction:column;align-items:center;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.5"
+                             width="24" height="24">
+                          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                          <polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                        <span style="font-size:0.65rem;color:#aab3cc;">list... .xlsx</span>
+                      </div>
+                      <label class="file-upload-zone file-upload-sm" style="flex:1;"
+                             for="criteria_file_<%= sec.id %>_<%= act.id %>">
+                        <input type="file"
+                               id="criteria_file_<%= sec.id %>_<%= act.id %>"
+                               name="criteria_reupload[<%= sec.id %>][<%= act.id %>]"
+                               accept=".xlsx,.xls" style="display:none"
+                               onchange="showEditFileName(this,
+                                 'crit_label_<%= sec.id %>_<%= act.id %>')"/>
+                        <div id="crit_label_<%= sec.id %>_<%= act.id %>"
+                             class="file-upload-inner">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+                               width="20" height="20">
+                            <polyline points="16 16 12 12 8 16"/>
+                            <line x1="12" y1="12" x2="12" y2="21"/>
+                            <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/>
+                          </svg>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <% }) %>
+              </div>
             </div>
-            <div class="act-list" id="act_list_edit_<%= i %>">
-              <!-- existing activities shown as tags -->
-            </div>
-            <div class="act-criteria-files" id="act_criteria_edit_<%= i %>"></div>
           </div>
+          <% }) %>
         </div>
-        <% }) %>
+
+        <input type="hidden" name="edit_section_count" id="editSectionCount"
+               value="<%= sections.length %>"/>
 
         <div class="confirm-bar" style="margin-top:20px;">
           <button type="submit" class="btn-primary btn-confirm">Confirm</button>
@@ -88,22 +146,144 @@
 </div>
 
 <script>
+let editSectionIndex = <%= sections.length %>;
 let editActCounts = {};
-function addActivityEdit(secIdx) {
+
+function addEditSection() {
+  const currentBlocks = document.querySelectorAll('.section-block');
+  const newNum = currentBlocks.length + 1;
+  const idx = editSectionIndex++;
+  document.getElementById('editSectionCount').value = editSectionIndex;
+
+  const div = document.createElement('div');
+  div.className = 'section-block';
+  div.id = `edit_section_${idx}`;
+  div.innerHTML = `
+    <div class="section-block-header">
+      <h4>Section ${newNum}</h4>
+      <em style="font-size:0.78rem;color:#aab3cc;">Upload list of student</em>
+      <button type="button" class="btn-delete-section"
+              onclick="removeEditSection(${idx}, null)">&#x2715; ลบ section</button>
+      <input type="hidden" name="new_section_indices[]" value="${idx}"/>
+    </div>
+    <label class="file-upload-zone" for="student_file_${idx}">
+      <input type="file" id="student_file_${idx}" name="student_file_${idx}"
+             accept=".xlsx,.xls" style="display:none"
+             onchange="showEditFileName(this, 'stu_label_${idx}')"/>
+      <div id="stu_label_${idx}" class="file-upload-inner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="32" height="32">
+          <polyline points="16 16 12 12 8 16"/>
+          <line x1="12" y1="12" x2="12" y2="21"/>
+          <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/>
+        </svg>
+      </div>
+    </label>
+    <div class="activities-section">
+      <div class="activities-header">
+        <span style="font-weight:600;">Activities</span>
+        <input type="text" placeholder="Activity name" id="act_input_edit_${idx}"
+               class="select-input act-input"/>
+        <button type="button" class="btn-primary btn-sm"
+                onclick="addEditActivity(${idx})">Add</button>
+      </div>
+      <div id="act_rows_edit_${idx}" class="act-rows"></div>
+    </div>
+  `;
+  document.getElementById('editSectionContainer').appendChild(div);
+}
+
+function removeEditSection(idx, sectionId) {
+  const el = document.getElementById(`edit_section_${idx}`);
+  if (el) {
+    if (sectionId && !confirm('ลบ section นี้จะลบนักศึกษาและข้อมูลทั้งหมดใน section ด้วย ยืนยัน?')) return;
+    if (sectionId) {
+      const inp = document.createElement('input');
+      inp.type = 'hidden';
+      inp.name = 'delete_section_ids[]';
+      inp.value = sectionId;
+      document.querySelector('form').appendChild(inp);
+    }
+    el.remove();
+    renumberSections();
+  }
+}
+
+function renumberSections() {
+  const blocks = document.querySelectorAll('.section-block');
+  blocks.forEach((block, i) => {
+    const h4 = block.querySelector('h4');
+    if (h4) {
+      h4.textContent = `Section ${i + 1}`;
+    }
+  });
+}
+
+function addEditActivity(secIdx) {
   const input = document.getElementById(`act_input_edit_${secIdx}`);
   const name = input.value.trim();
   if (!name) return;
   if (!editActCounts[secIdx]) editActCounts[secIdx] = 0;
   const actIdx = editActCounts[secIdx]++;
 
-  const list = document.getElementById(`act_list_edit_${secIdx}`);
-  const tag = document.createElement('div');
-  tag.className = 'act-tag';
-  tag.innerHTML = `
-    <input type="hidden" name="activities[${secIdx}][]" value="${name}"/>
-    <span>${name}</span>
-    <button type="button" onclick="this.parentElement.remove()">&#x2715;</button>`;
-  list.appendChild(tag);
+  const rows = document.getElementById(`act_rows_edit_${secIdx}`);
+  const row = document.createElement('div');
+  row.className = 'act-row';
+  row.id = `act_row_edit_${secIdx}_${actIdx}`;
+  row.innerHTML = `
+    <div class="act-row-left">
+      <input type="hidden" name="new_activities[${secIdx}][]" value="${name}"/>
+      <div class="act-tag">
+        <span>${name}</span>
+        <button type="button" onclick="removeEditActivity(${secIdx}, ${actIdx}, null)">&#x2715;</button>
+      </div>
+    </div>
+    <div class="act-row-right">
+      <label class="file-upload-zone file-upload-sm"
+             for="criteria_file_new_${secIdx}_${actIdx}">
+        <input type="file" id="criteria_file_new_${secIdx}_${actIdx}"
+               name="criteria_file_new_${secIdx}_${actIdx}"
+               accept=".xlsx,.xls" style="display:none"
+               onchange="showEditFileName(this, 'crit_new_label_${secIdx}_${actIdx}')"/>
+        <div id="crit_new_label_${secIdx}_${actIdx}" class="file-upload-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+               width="20" height="20">
+            <polyline points="16 16 12 12 8 16"/>
+            <line x1="12" y1="12" x2="12" y2="21"/>
+            <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/>
+          </svg>
+        </div>
+      </label>
+    </div>
+  `;
+  rows.appendChild(row);
   input.value = '';
+}
+
+function removeEditActivity(secIdx, actIdx, activityId) {
+  const el = document.getElementById(`act_row_edit_${secIdx}_existing_${actIdx}`) ||
+             document.getElementById(`act_row_edit_${secIdx}_${actIdx}`);
+  if (el) {
+    if (activityId) {
+      const inp = document.createElement('input');
+      inp.type = 'hidden';
+      inp.name = 'delete_activity_ids[]';
+      inp.value = activityId;
+      document.querySelector('form').appendChild(inp);
+    }
+    el.remove();
+  }
+}
+
+function showEditFileName(input, labelId) {
+  const label = document.getElementById(labelId);
+  if (input.files[0] && label) {
+    label.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"
+           width="24" height="24">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <span style="font-size:0.7rem;color:white;">${input.files[0].name}</span>`;
+  }
 }
 </script>

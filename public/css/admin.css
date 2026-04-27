@@ -347,3 +347,42 @@
 }
 
 .criteria-file-block { }
+
+.act-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.act-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.act-row-left {
+  flex: 1;
+}
+
+.act-row-right {
+  width: 160px;
+  flex-shrink: 0;
+}
+
+.btn-delete-section {
+  margin-left: auto;
+  background: none;
+  border: 1.5px solid #e74c3c;
+  color: #e74c3c;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-delete-section:hover {
+  background: #e74c3c;
+  color: white;
+}
