@@ -9,10 +9,10 @@ const EvaluationModel = {
     return rows;
   },
 
-  async getScoreLevelsByActivity(activityId) {
+  async getScoreLevelsByCriteria(criteriaId) {
     const [rows] = await db.query(
-      'SELECT * FROM score_levels WHERE activity_id = ? ORDER BY value',
-      [activityId]
+      'SELECT * FROM score_levels WHERE criteria_id = ? ORDER BY value',
+      [criteriaId]
     );
     return rows;
   },

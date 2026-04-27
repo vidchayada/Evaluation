@@ -15,7 +15,6 @@
           <thead>
             <tr>
               <th>Member</th>
-              <th>Participate</th>
               <% criteria.forEach(function(c) { %>
                 <th><%= c.name %></th>
               <% }) %>
@@ -27,17 +26,10 @@
                 <td>
                   <div class="member-name-cell"><%= member.full_name %></div>
                 </td>
-                <td>
-                  <select name="score_<%= member.id %>_participate" class="score-select">
-                        <% scoreLevels.forEach(function(sl) { %>
-                            <option value="<%= sl.id %>"><%= sl.label %></option>
-                        <% }) %>
-                  </select>
-                </td>
                 <% criteria.forEach(function(c) { %>
                     <td>
                         <select name="score_<%= member.id %>_<%= c.id %>" class="score-select">
-                        <% scoreLevels.forEach(function(sl) { %>
+                        <% (scoreLevelsByCriteria[c.id] || []).forEach(function(sl) { %>
                             <option value="<%= sl.id %>"><%= sl.label %></option>
                         <% }) %>
                         </select>

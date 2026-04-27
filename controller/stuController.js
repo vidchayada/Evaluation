@@ -216,9 +216,6 @@ const authController = {
   async showEvaluation(req, res) {
     if (!req.session.userId) return res.redirect('/');
     const { section_id, activity_id } = req.session.context || {};
-    console.log('=== showEvaluation ===');
-    console.log('context:', req.session.context);
-    console.log('activity_id:', activity_id);
     if (!section_id || !activity_id) return res.redirect('/select');
 
     try {
@@ -228,11 +225,15 @@ const authController = {
 
       const members = await GroupModel.getMembersByGroup(group.id);
       const criteria = await EvaluationModel.getCriteriaByActivity(activity_id);
-      const scoreLevels = await EvaluationModel.getScoreLevelsByActivity(activity_id);
       const alreadyEvaluated = await EvaluationModel.hasEvaluated(req.session.userId, group.id);
 
+      const scoreLevelsByCriteria = {};
+      for (const c of criteria) {
+        scoreLevelsByCriteria[c.id] = await EvaluationModel.getScoreLevelsByCriteria(c.id);
+      }
+
       res.render('student/evaluation', {
-        members, criteria, scoreLevels, group,
+        members, criteria, scoreLevelsByCriteria, group,
         alreadyEvaluated,
         context: req.session.context,
       });

@@ -66,7 +66,9 @@ CREATE TABLE IF NOT EXISTS score_levels (
   label VARCHAR(50) NOT NULL,
   value INT NOT NULL,
   activity_id INT NOT NULL,
-  FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE
+  criteria_id INT,
+  FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE,
+  FOREIGN KEY (criteria_id) REFERENCES criteria(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS evaluations (

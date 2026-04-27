@@ -386,3 +386,25 @@
   background: #e74c3c;
   color: white;
 }
+
+.existing-file-display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-bg);
+}
+
+.btn-delete-file {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #e74c3c;
+  font-size: 0.9rem;
+  padding: 0 2px;
+  margin-left: auto;
+}
+
+.btn-delete-file:hover { opacity: 0.7; }

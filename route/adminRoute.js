@@ -5,12 +5,16 @@ const upload = require('../middleware/upload');
 
 // fields for containing multiple files
 const uploadFields = upload.fields([
-  { name: 'student_file_0' }, { name: 'student_file_1' },
-  { name: 'student_file_2' }, { name: 'student_file_3' },
-  { name: 'student_file_4' },
-  { name: 'criteria_file_0_0' }, { name: 'criteria_file_0_1' },
-  { name: 'criteria_file_0_2' }, { name: 'criteria_file_1_0' },
-  { name: 'criteria_file_1_1' }, { name: 'criteria_file_2_0' },
+  ...Array.from({length: 5}, (_, i) => ({ name: `student_file_${i}` })),
+  ...Array.from({length: 5}, (_, i) =>
+    Array.from({length: 5}, (_, j) => ({ name: `criteria_file_${i}_${j}` }))
+  ).flat(),
+  ...Array.from({length: 5}, (_, i) =>
+    Array.from({length: 5}, (_, j) => ({ name: `criteria_file_new_${i}_${j}` }))
+  ).flat(),
+  ...Array.from({length: 5}, (_, i) =>
+    Array.from({length: 20}, (_, j) => ({ name: `criteria_reupload_${i}_${j}` }))
+  ).flat(),
 ]);
 
 router.get('/', adminController.showLogin);
