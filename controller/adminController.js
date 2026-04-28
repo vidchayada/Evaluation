@@ -179,7 +179,7 @@ const adminController = {
             const fileKey = `criteria_file_${secId}_${actId}`;
             const criteriaFile = files[fileKey]?.[0];
             if (criteriaFile) {
-              await AdminCourseModel.reuploadCriteria(actId, criteriaFile.path);
+              await AdminCourseModel.reuploadCriteria(actId, secId, criteriaFile.path);
             }
           }
         }

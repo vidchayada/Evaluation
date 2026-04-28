@@ -58,7 +58,9 @@ CREATE TABLE IF NOT EXISTS criteria (
   name VARCHAR(200) NOT NULL,
   max_score INT NOT NULL DEFAULT 5,
   activity_id INT NOT NULL,
-  FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE
+  section_id INT NOT NULL,
+  FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE,
+  FOREIGN KEY (section_id) REFERENCES sections(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS score_levels (
@@ -67,8 +69,10 @@ CREATE TABLE IF NOT EXISTS score_levels (
   value INT NOT NULL,
   activity_id INT NOT NULL,
   criteria_id INT,
+  section_id INT,
   FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE,
-  FOREIGN KEY (criteria_id) REFERENCES criteria(id) ON DELETE CASCADE
+  FOREIGN KEY (criteria_id) REFERENCES criteria(id) ON DELETE CASCADE,
+  FOREIGN KEY (section_id) REFERENCES sections(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS evaluations (

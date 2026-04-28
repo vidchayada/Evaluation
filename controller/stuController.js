@@ -234,7 +234,7 @@ const authController = {
       if (!group) return res.redirect('/group');
 
       const members = await GroupModel.getMembersByGroup(group.id);
-      const criteria = await EvaluationModel.getCriteriaByActivity(activity_id);
+      const criteria = await EvaluationModel.getCriteriaByActivity(activity_id, section_id);
       const alreadyEvaluated = await EvaluationModel.hasEvaluated(req.session.userId, group.id);
 
       const scoreLevelsByCriteria = {};

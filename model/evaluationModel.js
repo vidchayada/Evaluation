@@ -1,10 +1,10 @@
 const db = require('../config/db');
 
 const EvaluationModel = {
-  async getCriteriaByActivity(activityId) {
+  async getCriteriaByActivity(activityId, sectionId) {
     const [rows] = await db.query(
-      'SELECT * FROM criteria WHERE activity_id = ? ORDER BY id',
-      [activityId]
+      'SELECT * FROM criteria WHERE activity_id = ? AND section_id = ? ORDER BY id',
+      [activityId, sectionId]
     );
     return rows;
   },

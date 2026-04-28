@@ -96,20 +96,25 @@ const AdminCourseModel = {
 
           if (act.criteriaFilePath) {
             const criteriaList = AdminCourseModel.parseCriteriaExcel(act.criteriaFilePath);
-            await conn.query('DELETE FROM criteria WHERE activity_id = ?', [activityId]);
-            await conn.query('DELETE FROM score_levels WHERE activity_id = ?', [activityId]);
-
+            await conn.query(
+              'DELETE FROM criteria WHERE activity_id = ? AND section_id = ?',
+              [activityId, sectionId]
+            );
+            await conn.query(
+              'DELETE FROM score_levels WHERE activity_id = ? AND section_id = ?',
+              [activityId, sectionId]
+            );
             for (const c of criteriaList) {
               const [cResult] = await conn.query(
-                'INSERT INTO criteria (name, max_score, activity_id) VALUES (?, ?, ?)',
-                [c.criteria_name, c.max_score || 5, activityId]
+                'INSERT INTO criteria (name, max_score, activity_id, section_id) VALUES (?, ?, ?, ?)',
+                [c.criteria_name, c.max_score || 5, activityId, sectionId]
               );
               const criteriaId = cResult.insertId;
               const max = c.max_score || 5;
               for (let v = 1; v <= max; v++) {
                 await conn.query(
-                  'INSERT INTO score_levels (label, value, activity_id, criteria_id) VALUES (?, ?, ?, ?)',
-                  [String(v), v, activityId, criteriaId]
+                  'INSERT INTO score_levels (label, value, activity_id, criteria_id, section_id) VALUES (?, ?, ?, ?, ?)',
+                  [String(v), v, activityId, criteriaId, sectionId]
                 );
               }
             }
@@ -247,20 +252,25 @@ const AdminCourseModel = {
       );
       if (criteriaFilePath) {
         const criteriaList = AdminCourseModel.parseCriteriaExcel(criteriaFilePath);
-        await conn.query('DELETE FROM criteria WHERE activity_id = ?', [activityId]);
-        await conn.query('DELETE FROM score_levels WHERE activity_id = ?', [activityId]);
-
+        await conn.query(
+          'DELETE FROM criteria WHERE activity_id = ? AND section_id = ?',
+          [activityId, sectionId]
+        );
+        await conn.query(
+          'DELETE FROM score_levels WHERE activity_id = ? AND section_id = ?',
+          [activityId, sectionId]
+        );
         for (const c of criteriaList) {
           const [cResult] = await conn.query(
-            'INSERT INTO criteria (name, max_score, activity_id) VALUES (?, ?, ?)',
-            [c.criteria_name, c.max_score || 5, activityId]
+            'INSERT INTO criteria (name, max_score, activity_id, section_id) VALUES (?, ?, ?, ?)',
+            [c.criteria_name, c.max_score || 5, activityId, sectionId]
           );
           const criteriaId = cResult.insertId;
           const max = c.max_score || 5;
           for (let v = 1; v <= max; v++) {
             await conn.query(
-              'INSERT INTO score_levels (label, value, activity_id, criteria_id) VALUES (?, ?, ?, ?)',
-              [String(v), v, activityId, criteriaId]
+              'INSERT INTO score_levels (label, value, activity_id, criteria_id, section_id) VALUES (?, ?, ?, ?, ?)',
+              [String(v), v, activityId, criteriaId, sectionId]
             );
           }
         }
@@ -274,25 +284,30 @@ const AdminCourseModel = {
     }
   },
 
-  async reuploadCriteria(activityId, criteriaFilePath) {
+  async reuploadCriteria(activityId, sectionId, criteriaFilePath) {
     const conn = await db.getConnection();
     try {
       await conn.beginTransaction();
-      await conn.query('DELETE FROM criteria WHERE activity_id = ?', [activityId]);
-      await conn.query('DELETE FROM score_levels WHERE activity_id = ?', [activityId]);
-
+      await conn.query(
+        'DELETE FROM criteria WHERE activity_id = ? AND section_id = ?',
+        [activityId, sectionId]
+      );
+      await conn.query(
+        'DELETE FROM score_levels WHERE activity_id = ? AND section_id = ?',
+        [activityId, sectionId]
+      );
       const criteriaList = AdminCourseModel.parseCriteriaExcel(criteriaFilePath);
       for (const c of criteriaList) {
         const [cResult] = await conn.query(
-          'INSERT INTO criteria (name, max_score, activity_id) VALUES (?, ?, ?)',
-          [c.criteria_name, c.max_score || 5, activityId]
+          'INSERT INTO criteria (name, max_score, activity_id, section_id) VALUES (?, ?, ?, ?)',
+          [c.criteria_name, c.max_score || 5, activityId, sectionId]
         );
         const criteriaId = cResult.insertId;
         const max = c.max_score || 5;
         for (let v = 1; v <= max; v++) {
           await conn.query(
-            'INSERT INTO score_levels (label, value, activity_id, criteria_id) VALUES (?, ?, ?, ?)',
-            [String(v), v, activityId, criteriaId]
+            'INSERT INTO score_levels (label, value, activity_id, criteria_id, section_id) VALUES (?, ?, ?, ?, ?)',
+            [String(v), v, activityId, criteriaId, sectionId]
           );
         }
       }
