@@ -1,6 +1,8 @@
 const db = require('../config/db');
 const AdminModel = require('../model/adminModel');
 const AdminCourseModel = require('../model/adminCourseModel');
+const AdminScoreModel = require('../model/adminScoreModel');
+const XLSX = require('xlsx');
 
 const adminController = {
   // GET admin
@@ -104,26 +106,26 @@ const adminController = {
 
   // GET admin/courses/:id/edit
   async showEditCourse(req, res) {
-  if (!req.session.adminId) return res.redirect('/admin');
-  try {
-    const course = await AdminCourseModel.getCourseById(req.params.id);
-    const sections = await AdminCourseModel.getSectionsByCourse(req.params.id);
+    if (!req.session.adminId) return res.redirect('/admin');
+    try {
+      const course = await AdminCourseModel.getCourseById(req.params.id);
+      const sections = await AdminCourseModel.getSectionsByCourse(req.params.id);
 
-    const sectionActivities = {};
-    for (const sec of sections) {
-      sectionActivities[sec.id] = await AdminCourseModel.getActivitiesBySection(sec.id);
+      const sectionActivities = {};
+      for (const sec of sections) {
+        sectionActivities[sec.id] = await AdminCourseModel.getActivitiesBySection(sec.id);
+      }
+
+      res.render('admin/editCourse', {
+        layout: 'layouts/admin',
+        course, sections, sectionActivities,
+        username: req.session.adminUsername,
+      });
+    } catch (err) {
+      console.error(err);
+      res.redirect('/admin/courses');
     }
-
-    res.render('admin/editCourse', {
-      layout: 'layouts/admin',
-      course, sections, sectionActivities,
-      username: req.session.adminUsername,
-    });
-  } catch (err) {
-    console.error(err);
-    res.redirect('/admin/courses');
-  }
-},
+  },
 
   // POST admin/courses/:id/update
   async updateCourse(req, res) {
@@ -253,6 +255,80 @@ const adminController = {
       res.redirect(`/admin/courses/${req.params.id}/edit`);
     }
   },
+
+// GET admin/scores
+async showScores(req, res) {
+  if (!req.session.adminId) return res.redirect('/admin');
+  try {
+    const courses = await AdminCourseModel.getAllCourses();
+    const selectedCourseId = req.query.course_id || (courses[0]?.id || null);
+    const sections = selectedCourseId
+      ? await AdminCourseModel.getSectionsByCourse(selectedCourseId)
+      : [];
+    const selectedSectionId = req.query.section_id || (sections[0]?.id || null);
+
+    let activities = [];
+    let students = [];
+
+    if (selectedSectionId) {
+      activities = await AdminScoreModel.getActivitiesBySection(selectedSectionId);
+      const activityIds = activities.map(a => a.id);
+      students = await AdminScoreModel.getScoresBySectionAndActivity(
+        selectedSectionId, activityIds
+      );
+    }
+
+    res.render('admin/scores', {
+      layout: 'layouts/admin',
+      username: req.session.adminUsername,
+      courses, sections, activities, students,
+      selectedCourseId, selectedSectionId,
+    });
+  } catch (err) {
+    console.error(err);
+    res.redirect('/admin/courses');
+  }
+},
+
+// GET admin/scores/export
+async exportScores(req, res) {
+  if (!req.session.adminId) return res.redirect('/admin');
+  try {
+    const { course_id, section_id } = req.query;
+    const activities = await AdminScoreModel.getActivitiesBySection(section_id);
+    const activityIds = activities.map(a => a.id);
+    const students = await AdminScoreModel.getScoresBySectionAndActivity(
+      section_id, activityIds
+    );
+
+    const wb = XLSX.utils.book_new();
+
+    const header = ['Student ID', 'Full Name', 'Group'];
+    for (const act of activities) header.push(act.name + ' (total score)');
+
+    const rows = [header];
+    for (const stu of students) {
+      const row = [stu.student_id, stu.full_name, stu.group_name || 'none'];
+      for (const act of activities) {
+        row.push(stu.scores[act.id] !== undefined ? stu.scores[act.id] : 'none');
+      }
+      rows.push(row);
+    }
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, 'Scores');
+
+    const buffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+    res.setHeader('Content-Disposition', 'attachment; filename=scores.xlsx');
+    res.setHeader('Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.send(buffer);
+  } catch (err) {
+    console.error(err);
+    res.redirect('/admin/scores');
+  }
+},
+
 };
 
 module.exports = adminController;

@@ -25,5 +25,7 @@ router.post('/courses/create', uploadFields, adminController.createCourse);
 router.post('/courses/delete', adminController.deleteCourse);
 router.get('/courses/:id/edit', adminController.showEditCourse);
 router.post('/courses/:id/update', uploadFields, adminController.updateCourse);
+router.get('/scores', adminController.showScores);
+router.get('/scores/export', adminController.exportScores);
 
 module.exports = router;

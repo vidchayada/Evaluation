@@ -1,0 +1,90 @@
+<div class="admin-page">
+  <div class="score-card animate-up">
+
+    <!-- Filters -->
+    <div class="score-filters">
+      <div class="filter-group">
+        <label>Choose subject</label>
+        <select class="select-input score-select-input"
+                onchange="changeFilter('course_id', this.value)">
+          <% courses.forEach(function(c) { %>
+            <option value="<%= c.id %>"
+              <%= selectedCourseId == c.id ? 'selected' : '' %>>
+              <%= c.code %> <%= c.name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Choose section</label>
+        <select class="select-input score-select-input"
+                onchange="changeFilter('section_id', this.value)">
+          <% sections.forEach(function(s) { %>
+            <option value="<%= s.id %>"
+              <%= selectedSectionId == s.id ? 'selected' : '' %>>
+              <%= s.number %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <a href="/admin/scores/export?course_id=<%= selectedCourseId %>&section_id=<%= selectedSectionId %>"
+         class="btn-primary btn-export">
+        Export to excel
+      </a>
+    </div>
+
+    <!-- Table -->
+    <div class="score-table-wrapper">
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th class="th-member">Member</th>
+            <th class="th-group">group</th>
+            <% activities.forEach(function(act) { %>
+              <th>
+                <%= act.name %>
+                <div class="th-sub">total evaluated score</div>
+              </th>
+            <% }) %>
+            <!-- placeholder columns ถ้า activity น้อย -->
+            <% if (activities.length === 0) { %>
+              <th><div class="th-sub">xxx</div><div class="th-sub">total evaluated score</div></th>
+            <% } %>
+          </tr>
+        </thead>
+        <tbody>
+          <% students.forEach(function(stu) { %>
+            <tr>
+              <td>
+                <div class="member-name-cell score-member">
+                  <%= stu.student_id %> <%= stu.full_name %>
+                </div>
+              </td>
+              <td class="td-group"><%= stu.group_name || 'none' %></td>
+              <% activities.forEach(function(act) { %>
+                <td class="<%= stu.scores[act.id] !== undefined ? '' : 'td-none' %>">
+                  <%= stu.scores[act.id] !== undefined ? stu.scores[act.id] : 'none' %>
+                </td>
+              <% }) %>
+              <% if (activities.length === 0) { %>
+                <td class="td-none">none</td>
+              <% } %>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function changeFilter(key, value) {
+  const url = new URL(window.location.href);
+  url.searchParams.set(key, value);
+  if (key === 'course_id') url.searchParams.delete('section_id');
+  window.location.href = url.toString();
+}
+</script>
