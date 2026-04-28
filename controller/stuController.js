@@ -1,3 +1,4 @@
+const db = require('../config/db');
 const UserModel = require('../model/userModel');
 const CourseModel = require('../model/courseModel');
 const GroupModel = require('../model/groupModel');
@@ -94,7 +95,16 @@ const authController = {
     try {
       const { course_id, section_id, activity_id } = req.body;
 
-      req.session.context = { course_id, section_id, activity_id };
+      const [courseRows] = await db.query('SELECT code, name FROM courses WHERE id = ?', [course_id]);
+      const [sectionRows] = await db.query('SELECT number FROM sections WHERE id = ?', [section_id]);
+      const [activityRows] = await db.query('SELECT name FROM activities WHERE id = ?', [activity_id]);
+
+      req.session.context = {
+        course_id, section_id, activity_id,
+        course_name: courseRows[0] ? `${courseRows[0].code} ${courseRows[0].name}` : `Course ${course_id}`,
+        section_name: sectionRows[0] ? `Section ${sectionRows[0].number}` : `Section ${section_id}`,
+        activity_name: activityRows[0] ? activityRows[0].name : `Activity ${activity_id}`,
+      };
 
       res.redirect('/group');
     } catch (err) {

@@ -4,9 +4,9 @@
     <p>now you are in</p>
     <div class="context-tags">
       <% if (context) { %>
-        <span class="ctx-tag">Course <%= context.course_id %></span>
-        <span class="ctx-tag">Section <%= context.section_id %></span>
-        <span class="ctx-tag">Activity <%= context.activity_id %></span>
+        <span class="ctx-tag">Course <%= context.course_name || context.course_id %></span>
+        <span class="ctx-tag"><%= context.section_name || 'Section ' + context.section_id %></span>
+        <span class="ctx-tag">Activity <%= context.activity_name || context.activity_id %></span>
       <% } %>
     </div>
   </div>
@@ -28,8 +28,9 @@
       <div class="student-list" id="poolList">
         <% allStudents.forEach(s => { %>
           <div class="student-item" draggable="true"
-               data-id="<%= s.id %>" data-name="<%= s.full_name %>">
-            <%= s.full_name %>
+              data-id="<%= s.id %>" data-name="<%= s.full_name %>">
+            <span class="stu-id"><%= s.student_id %></span>
+            <span><%= s.full_name %></span>
           </div>
         <% }) %>
       </div>
@@ -106,8 +107,9 @@
           <% const inGroup = members.some(m => m.id === s.id); %>
           <% if (!inGroup) { %>
             <div class="student-item" draggable="true"
-                 data-id="<%= s.id %>" data-name="<%= s.full_name %>">
-              <%= s.full_name %>
+                data-id="<%= s.id %>" data-name="<%= s.full_name %>">
+              <span class="stu-id"><%= s.student_id %></span>
+              <span><%= s.full_name %></span>
             </div>
           <% } %>
         <% }) %>

@@ -1,7 +1,7 @@
-INSERT INTO courses (code, name, teacher_name) VALUES
-('101xxx', 'Fundamental English', 'Kulwadee'),
-('202xxx', 'Nursing Fundamentals', 'Somchai'),
-('303xxx', 'Clinical Practice',   'Malee');
+-- INSERT INTO courses (code, name, teacher_name) VALUES
+-- ('101xxx', 'Fundamental English', 'Kulwadee'),
+-- ('202xxx', 'Nursing Fundamentals', 'Somchai'),
+-- ('303xxx', 'Clinical Practice',   'Malee');
 
 -- INSERT INTO sections (course_id, number) VALUES
 -- (1,1),(1,2),(1,3),

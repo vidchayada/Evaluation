@@ -73,17 +73,17 @@ CREATE TABLE IF NOT EXISTS score_levels (
 
 CREATE TABLE IF NOT EXISTS evaluations (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  evaluator_id INT NOT NULL,       
+  evaluator_id INT NOT NULL,
   group_id INT NOT NULL,
-  evaluated_student_id INT NOT NULL, 
+  evaluated_student_id INT NOT NULL,
   criteria_id INT NOT NULL,
   score_level_id INT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (evaluator_id) REFERENCES users(id),
   FOREIGN KEY (group_id) REFERENCES `groups`(id),
   FOREIGN KEY (evaluated_student_id) REFERENCES students(id),
-  FOREIGN KEY (criteria_id) REFERENCES criteria(id),
-  FOREIGN KEY (score_level_id) REFERENCES score_levels(id)
+  FOREIGN KEY (criteria_id) REFERENCES criteria(id) ON DELETE CASCADE,
+  FOREIGN KEY (score_level_id) REFERENCES score_levels(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS admins (

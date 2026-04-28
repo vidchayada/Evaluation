@@ -636,6 +636,13 @@ body {
 
 .remove-btn:hover { color: #c0392b; }
 
+.stu-id {
+  font-size: 0.75rem;
+  color: #aab3cc;
+  margin-right: 6px;
+  font-family: monospace;
+}
+
 
 
 
