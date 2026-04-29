@@ -2,6 +2,7 @@ const db = require('../config/db');
 const AdminModel = require('../model/adminModel');
 const AdminCourseModel = require('../model/adminCourseModel');
 const AdminScoreModel = require('../model/adminScoreModel');
+const AdminStudentModel = require('../model/adminStudentModel');
 const XLSX = require('xlsx');
 
 const adminController = {
@@ -327,6 +328,37 @@ async exportScores(req, res) {
     console.error(err);
     res.redirect('/admin/scores');
   }
+},
+
+// GET admin/students
+async showStudents(req, res) {
+  if (!req.session.adminId) return res.redirect('/admin');
+  try {
+    const students = await AdminStudentModel.getAllStudents();
+    res.render('admin/students', {
+      layout: 'layouts/admin',
+      username: req.session.adminUsername,
+      students,
+    });
+  } catch (err) {
+    console.error(err);
+    res.redirect('/admin/courses');
+  }
+},
+
+// POST admin/students/delete
+async deleteStudent(req, res) {
+  if (!req.session.adminId) return res.redirect('/admin');
+  const { student_id, course_id, section_id } = req.body;
+  await AdminStudentModel.deleteStudent(student_id);
+  res.redirect(`/admin/students?course_id=${course_id}&section_id=${section_id}`);
+},
+
+// POST admin/students/delete-all
+async deleteAllStudents(req, res) {
+  if (!req.session.adminId) return res.redirect('/admin');
+  await AdminStudentModel.deleteAllStudents();
+  res.redirect('/admin/students');
 },
 
 };

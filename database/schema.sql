@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS users (
   username VARCHAR(100) NOT NULL UNIQUE,
   email VARCHAR(150) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL,
+  plain_password VARCHAR(100),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -38,11 +39,11 @@ CREATE TABLE IF NOT EXISTS `groups` (
   name VARCHAR(100) NOT NULL,
   section_id INT NOT NULL,
   activity_id INT NOT NULL,
-  created_by INT NOT NULL,          
+  created_by INT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (section_id) REFERENCES sections(id),
   FOREIGN KEY (activity_id) REFERENCES activities(id),
-  FOREIGN KEY (created_by) REFERENCES users(id)
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS group_members (

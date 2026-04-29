@@ -1,0 +1,96 @@
+<div class="admin-page">
+  <div class="score-card animate-up">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <h2 class="admin-card-title">Students</h2>
+      <form action="/admin/students/delete-all" method="POST"
+            onsubmit="return confirm('ลบนักศึกษาทั้งหมดในระบบ?')">
+        <button type="submit" class="btn-delete-all">Delete All</button>
+      </form>
+    </div>
+
+    <div class="score-table-wrapper">
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th class="th-member">Student</th>
+            <th>Email</th>
+            <th>Username</th>
+            <th>Password</th>
+            <th style="width:50px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (students.length === 0) { %>
+            <tr>
+              <td colspan="5" style="text-align:center;color:#aab3cc;padding:32px;">
+                ไม่มีนักศึกษาในระบบ
+              </td>
+            </tr>
+          <% } %>
+          <% students.forEach(function(stu) { %>
+            <tr>
+              <td>
+                <div class="member-name-cell score-member"><%= stu.full_name %></div>
+              </td>
+              <td class="<%= stu.email ? '' : 'td-none' %>">
+                <%= stu.email || 'ยังไม่สมัคร' %>
+              </td>
+              <td class="<%= stu.username ? '' : 'td-none' %>">
+                <%= stu.username || '-' %>
+              </td>
+              <td>
+                <% if (stu.plain_password) { %>
+                    <div class="password-cell">
+                    <span class="pw-hidden" id="pw_<%= stu.id %>">••••••••</span>
+                    <span class="pw-plain" id="pwp_<%= stu.id %>" style="display:none;">
+                        <%= stu.plain_password %>
+                    </span>
+                    <button type="button" class="toggle-pw-btn"
+                            onclick="togglePw('<%= stu.id %>')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            width="14" height="14">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                    </div>
+                <% } else { %>
+                    <span class="td-none">-</span>
+                <% } %>
+              </td>
+              <td>
+                <form action="/admin/students/delete" method="POST"
+                      onsubmit="return confirm('ลบ <%= stu.full_name %>?')">
+                  <input type="hidden" name="student_id" value="<%= stu.id %>"/>
+                  <button type="submit" class="btn-delete">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6l-1 14H6L5 6"/>
+                      <path d="M10 11v6M14 11v6"/>
+                      <path d="M9 6V4h6v2"/>
+                    </svg>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePw(id) {
+  const hidden = document.getElementById('pw_' + id);
+  const plain  = document.getElementById('pwp_' + id);
+  if (hidden.style.display === 'none') {
+    hidden.style.display = 'inline';
+    plain.style.display  = 'none';
+  } else {
+    hidden.style.display = 'none';
+    plain.style.display  = 'inline';
+  }
+}
+</script>

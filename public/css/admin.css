@@ -512,3 +512,55 @@
   color: #aab3cc;
   font-style: italic;
 }
+
+
+
+
+
+
+
+/* Stu */
+
+
+
+
+
+
+
+.btn-delete-all {
+  padding: 8px 20px;
+  background: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-delete-all:hover { background: #c0392b; }
+
+.password-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pw-plain {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  word-break: break-all;
+  max-width: 200px;
+}
+
+.toggle-pw-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #aab3cc;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.toggle-pw-btn:hover { color: var(--accent); }
