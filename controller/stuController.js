@@ -68,20 +68,28 @@ const authController = {
     if (!req.session.userId) return res.redirect('/');
     try {
       const courses = await CourseModel.getAllCourses();
-      const activities = await CourseModel.getAllActivities();
-
       const selectedCourseId = req.query.course_id || null;
       let sections = [];
+      let activities = [];
+      let selectedSectionId = req.query.section_id || null;
+
       if (selectedCourseId) {
         sections = await CourseModel.getSectionsByCourse(selectedCourseId);
+        
+        if (!selectedSectionId && sections.length > 0) {
+          selectedSectionId = sections[0].id;
+        }
+
+        if (selectedSectionId) {
+          activities = await CourseModel.getActivitiesBySection(selectedSectionId);
+        }
       }
 
       res.render('student/select', {
         username: req.session.username,
-        courses,
-        sections,
-        activities,
+        courses, sections, activities,
         selectedCourseId,
+        selectedSectionId,
       });
     } catch (err) {
       console.error(err);

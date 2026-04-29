@@ -47,9 +47,13 @@
           <div class="form-group">
             <label>Section</label>
             <% if (sections.length > 0) { %>
-              <select name="section_id" class="select-input">
-                <% sections.forEach(sec => { %>
-                  <option value="<%= sec.id %>"><%= sec.number %></option>
+              <select name="section_id" class="select-input"
+                onchange="window.location='/select?course_id=<%= selectedCourseId %>&section_id='+this.value">
+                <% sections.forEach(function(sec) { %>
+                  <option value="<%= sec.id %>"
+                    <%= selectedSectionId == sec.id ? 'selected' : '' %>>
+                    <%= sec.number %>
+                  </option>
                 <% }) %>
               </select>
             <% } else { %>
@@ -68,11 +72,15 @@
           </h2>
           <div class="form-group">
             <label>Activity</label>
+            <% if (activities.length > 0) { %>
             <select name="activity_id" class="select-input">
-              <% activities.forEach(act => { %>
+              <% activities.forEach(function(act) { %>
                 <option value="<%= act.id %>"><%= act.name %></option>
               <% }) %>
             </select>
+            <% } else { %>
+              <p class="select-placeholder">ไม่มี activity ใน section นี้</p>
+            <% } %>
           </div>
         </div>
 
@@ -80,7 +88,7 @@
 
       <div class="confirm-bar">
         <button type="submit" class="btn-primary btn-confirm"
-          <%= sections.length === 0 ? 'disabled' : '' %>>
+          <%= activities.length === 0 || sections.length === 0 ? 'disabled' : '' %>>
           Confirm
         </button>
       </div>

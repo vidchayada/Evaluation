@@ -18,6 +18,17 @@ const CourseModel = {
     const [rows] = await db.query('SELECT * FROM activities ORDER BY name');
     return rows;
   },
+
+  async getActivitiesBySection(sectionId) {
+    const [rows] = await db.query(
+      `SELECT a.* FROM activities a
+      JOIN section_activities sa ON sa.activity_id = a.id
+      WHERE sa.section_id = ?
+      ORDER BY a.id`,
+      [sectionId]
+    );
+    return rows;
+  },
 };
 
 module.exports = CourseModel;
