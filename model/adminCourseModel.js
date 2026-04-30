@@ -167,6 +167,14 @@ const AdminCourseModel = {
   },
 
   async deleteSectionById(sectionId) {
+    const [groups] = await db.query(
+      'SELECT id FROM `groups` WHERE section_id = ?', [sectionId]
+    );
+    for (const g of groups) {
+      await db.query('DELETE FROM evaluations WHERE group_id = ?', [g.id]);
+      await db.query('DELETE FROM group_members WHERE group_id = ?', [g.id]);
+    }
+    await db.query('DELETE FROM `groups` WHERE section_id = ?', [sectionId]);
     await db.query('DELETE FROM sections WHERE id = ?', [sectionId]);
   },
 
@@ -329,6 +337,45 @@ const AdminCourseModel = {
       await db.query('UPDATE sections SET number = ? WHERE id = ?', [i + 1, sections[i].id]);
     }
   },
+
+async clearEvaluationsByCourse(courseId) {
+  const [sections] = await db.query(
+    'SELECT id FROM sections WHERE course_id = ?', [courseId]
+  );
+  for (const sec of sections) {
+    const [groups] = await db.query(
+      'SELECT id FROM `groups` WHERE section_id = ?', [sec.id]
+    );
+    for (const g of groups) {
+      await db.query('DELETE FROM evaluations WHERE group_id = ?', [g.id]);
+      await db.query('DELETE FROM group_members WHERE group_id = ?', [g.id]);
+    }
+    await db.query('DELETE FROM `groups` WHERE section_id = ?', [sec.id]);
+  }
+},
+
+async deleteCourseWithAll(courseId) {
+  const [sections] = await db.query(
+    'SELECT id FROM sections WHERE course_id = ?', [courseId]
+  );
+  for (const sec of sections) {
+    const [groups] = await db.query(
+      'SELECT id FROM `groups` WHERE section_id = ?', [sec.id]
+    );
+    for (const g of groups) {
+      await db.query('DELETE FROM evaluations WHERE group_id = ?', [g.id]);
+      await db.query('DELETE FROM group_members WHERE group_id = ?', [g.id]);
+    }
+    await db.query('DELETE FROM `groups` WHERE section_id = ?', [sec.id]);
+    await db.query('DELETE FROM score_levels WHERE section_id = ?', [sec.id]);
+    await db.query('DELETE FROM criteria WHERE section_id = ?', [sec.id]);
+    await db.query('DELETE FROM section_activities WHERE section_id = ?', [sec.id]);
+    await db.query('DELETE FROM students WHERE section_id = ?', [sec.id]);
+  }
+  await db.query('DELETE FROM sections WHERE course_id = ?', [courseId]);
+  await db.query('DELETE FROM courses WHERE id = ?', [courseId]);
+},
+
 };
 
 module.exports = AdminCourseModel;

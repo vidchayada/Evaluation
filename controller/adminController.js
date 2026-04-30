@@ -101,8 +101,15 @@ const adminController = {
   // POST admin/courses/delete
   async deleteCourse(req, res) {
     if (!req.session.adminId) return res.redirect('/admin');
-    await AdminCourseModel.deleteCourse(req.body.course_id);
-    res.redirect('/admin/courses');
+    try {
+      await AdminCourseModel.deleteCourseWithAll(req.body.course_id);
+      req.flash('success', 'ลบ Course สำเร็จ');
+      res.redirect('/admin/courses');
+    } catch (err) {
+      console.error(err);
+      req.flash('error', 'เกิดข้อผิดพลาด: ' + err.message);
+      res.redirect('/admin/courses');
+    }
   },
 
   // GET admin/courses/:id/edit
@@ -130,9 +137,14 @@ const adminController = {
 
   // POST admin/courses/:id/update
   async updateCourse(req, res) {
+    console.log('=== updateCourse body ===');
+    console.log(JSON.stringify(req.body, null, 2));
+    console.log('=== files ===');
+    console.log(req.files);
     if (!req.session.adminId) return res.redirect('/admin');
     try {
       const courseId = req.params.id;
+      await AdminCourseModel.clearEvaluationsByCourse(courseId);
       const { course_name, teacher_name,
               delete_section_ids, delete_activity_ids,
               existing_section_ids, new_section_indices,
@@ -192,13 +204,12 @@ const adminController = {
         for (const [secId, acts] of Object.entries(req.body.delete_criteria)) {
           for (const [actId, shouldDelete] of Object.entries(acts)) {
             if (shouldDelete === '1') {
-              await db.query('DELETE FROM criteria WHERE activity_id = ?', [actId]);
-              await db.query('DELETE FROM score_levels WHERE activity_id = ?', [actId]);
-              
               const fileKey = `criteria_reupload_${secId}_${actId}`;
               const newFile = files[fileKey]?.[0];
               if (newFile) {
-                await AdminCourseModel.reuploadCriteria(actId, newFile.path);
+                await AdminCourseModel.reuploadCriteria(
+                  parseInt(actId), parseInt(secId), newFile.path
+                );
               }
             }
           }
