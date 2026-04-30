@@ -58,8 +58,10 @@ const authController = {
   },
 
   // GET logout
-    logout(req, res) {
-    req.session.destroy();
+  logout(req, res) {
+    req.session.userId = null;
+    req.session.username = null;
+    req.session.context = null;
     res.redirect('/');
   },
 
