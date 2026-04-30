@@ -58,7 +58,13 @@ const adminController = {
     if (!req.session.adminId) return res.redirect('/admin');
     try {
       const { course_name, teacher_name, section_count, activities } = req.body;
-      const files = req.files || {};
+      const files = {};
+      if (req.files) {
+        req.files.forEach(f => {
+          if (!files[f.fieldname]) files[f.fieldname] = [];
+          files[f.fieldname].push(f);
+        });
+      }
 
       const sectionCount = Number(section_count) || 1;
       const sections = [];
@@ -149,7 +155,13 @@ const adminController = {
               delete_section_ids, delete_activity_ids,
               existing_section_ids, new_section_indices,
               new_activities, criteria_reupload } = req.body;
-      const files = req.files || {};
+      const files = {};
+      if (req.files) {
+        req.files.forEach(f => {
+          if (!files[f.fieldname]) files[f.fieldname] = [];
+          files[f.fieldname].push(f);
+        });
+      }
 
       await AdminCourseModel.updateCourse({
         id: courseId, name: course_name, teacher_name
@@ -195,6 +207,22 @@ const adminController = {
             const criteriaFile = files[fileKey]?.[0];
             if (criteriaFile) {
               await AdminCourseModel.reuploadCriteria(actId, secId, criteriaFile.path);
+            }
+          }
+        }
+      }
+
+      if (existing_section_ids) {
+        const sids = Array.isArray(existing_section_ids)
+          ? existing_section_ids : [existing_section_ids];
+        for (let i = 0; i < sids.length; i++) {
+          const sid = sids[i];
+          const sectionActs = await AdminCourseModel.getActivitiesBySection(sid);
+          for (const act of sectionActs) {
+            const fileKey = `criteria_reupload_${sid}_${act.id}`;
+            const criteriaFile = files[fileKey]?.[0];
+            if (criteriaFile) {
+              await AdminCourseModel.reuploadCriteria(act.id, sid, criteriaFile.path);
             }
           }
         }
