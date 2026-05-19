@@ -48,10 +48,10 @@
                 <div class="th-sub">total evaluated score</div>
               </th>
             <% }) %>
-            <!-- placeholder columns ถ้า activity น้อย -->
-            <% if (activities.length === 0) { %>
-              <th><div class="th-sub">xxx</div><div class="th-sub">total evaluated score</div></th>
-            <% } %>
+            <th>
+              Average Score
+              <div class="th-sub">total / group members</div>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -68,9 +68,9 @@
                   <%= stu.scores[act.id] !== undefined ? stu.scores[act.id] : 'none' %>
                 </td>
               <% }) %>
-              <% if (activities.length === 0) { %>
-                <td class="td-none">none</td>
-              <% } %>
+              <td class="<%= stu.average !== null ? '' : 'td-none' %>">
+                <%= stu.average !== null ? stu.average : 'none' %>
+              </td>
             </tr>
           <% }) %>
         </tbody>

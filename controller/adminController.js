@@ -345,6 +345,7 @@ async exportScores(req, res) {
 
     const header = ['Student ID', 'Full Name', 'Group'];
     for (const act of activities) header.push(act.name + ' (total score)');
+    header.push('Average Score');
 
     const rows = [header];
     for (const stu of students) {
@@ -352,6 +353,7 @@ async exportScores(req, res) {
       for (const act of activities) {
         row.push(stu.scores[act.id] !== undefined ? stu.scores[act.id] : 'none');
       }
+      row.push(stu.average !== null ? stu.average : 'none');
       rows.push(row);
     }
 
