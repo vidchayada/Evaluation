@@ -150,7 +150,6 @@ const adminController = {
     if (!req.session.adminId) return res.redirect('/admin');
     try {
       const courseId = req.params.id;
-      await AdminCourseModel.clearEvaluationsByCourse(courseId);
       const { course_name, teacher_name,
               delete_section_ids, delete_activity_ids,
               existing_section_ids, new_section_indices,
@@ -171,6 +170,14 @@ const adminController = {
         const ids = Array.isArray(delete_section_ids)
           ? delete_section_ids : [delete_section_ids];
         for (const sid of ids) {
+          const [groups] = await db.query(
+            'SELECT id FROM `groups` WHERE section_id = ?', [sid]
+          );
+          for (const g of groups) {
+            await db.query('DELETE FROM evaluations WHERE group_id = ?', [g.id]);
+            await db.query('DELETE FROM group_members WHERE group_id = ?', [g.id]);
+          }
+          await db.query('DELETE FROM `groups` WHERE section_id = ?', [sid]);
           await AdminCourseModel.deleteSectionById(sid);
         }
       }
@@ -183,7 +190,18 @@ const adminController = {
             'SELECT section_id FROM section_activities WHERE activity_id = ?', [aid]
           );
           if (rows.length > 0) {
-            await AdminCourseModel.deleteActivityFromSection(rows[0].section_id, aid);
+            const sid = rows[0].section_id;
+            const [groups] = await db.query(
+              'SELECT id FROM `groups` WHERE section_id = ? AND activity_id = ?', [sid, aid]
+            );
+            for (const g of groups) {
+              await db.query('DELETE FROM evaluations WHERE group_id = ?', [g.id]);
+              await db.query('DELETE FROM group_members WHERE group_id = ?', [g.id]);
+            }
+            await db.query(
+              'DELETE FROM `groups` WHERE section_id = ? AND activity_id = ?', [sid, aid]
+            );
+            await AdminCourseModel.deleteActivityFromSection(sid, aid);
           }
         }
       }

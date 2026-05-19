@@ -41,8 +41,10 @@
         <thead>
           <tr>
             <th class="th-member">Member</th>
-            <th class="th-group">group</th>
             <% activities.forEach(function(act) { %>
+              <th>
+                group (<%= act.name %>)
+              </th>
               <th>
                 <%= act.name %>
                 <div class="th-sub">total evaluated score</div>
@@ -62,8 +64,10 @@
                   <%= stu.student_id %> <%= stu.full_name %>
                 </div>
               </td>
-              <td class="td-group"><%= stu.group_name || 'none' %></td>
               <% activities.forEach(function(act) { %>
+                <td class="td-group">
+                  <%= (stu.groups && stu.groups[act.id]) ? stu.groups[act.id] : 'none' %>
+                </td>
                 <td class="<%= stu.scores[act.id] !== undefined ? '' : 'td-none' %>">
                   <%= stu.scores[act.id] !== undefined ? stu.scores[act.id] : 'none' %>
                 </td>
