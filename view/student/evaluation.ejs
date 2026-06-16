@@ -9,6 +9,7 @@
       </div>
     <% } else { %>
     <form action="/evaluation" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <input type="hidden" name="group_id" value="<%= group.id %>" />
       <div class="eval-table-wrapper">
         <table class="eval-table">

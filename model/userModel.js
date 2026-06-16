@@ -17,8 +17,8 @@ const UserModel = {
   async create({ username, email, password }) {
     const hashed = await bcrypt.hash(password, 10);
     const [result] = await db.query(
-      'INSERT INTO users (username, email, password, plain_password) VALUES (?, ?, ?, ?)',
-      [username, email, hashed, password]
+      'INSERT INTO users (username, email, password) VALUES (?, ?, ?)',
+      [username, email, hashed]
     );
     return result.insertId;
   },

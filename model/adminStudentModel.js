@@ -49,16 +49,16 @@ const AdminStudentModel = {
 
   async getAllStudents() {
     const [rows] = await db.query(
-        `SELECT 
+      `SELECT 
         s.id, s.student_id, s.full_name,
-        u.email, u.username, u.plain_password
-        FROM (
+        u.email, u.username
+      FROM (
         SELECT MIN(id) as id, student_id, MIN(full_name) as full_name
         FROM students
         GROUP BY student_id
-        ) s
-        LEFT JOIN users u ON u.username = s.student_id
-        ORDER BY s.full_name`
+      ) s
+      LEFT JOIN users u ON u.username = s.student_id
+      ORDER BY s.full_name`
     );
     return rows;
   },

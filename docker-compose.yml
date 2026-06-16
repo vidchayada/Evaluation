@@ -10,7 +10,7 @@ services:
       - DB_USER=root
       - DB_PASSWORD=password
       - DB_NAME=evaluation
-      - SESSION_SECRET=your_secret_key_here
+      - SESSION_SECRET=s3cr3t-k3y-ch4ng3-th1s-1n-pr0duct10n-2024!
     depends_on:
       db:
         condition: service_healthy

@@ -3,9 +3,10 @@ const router = express.Router();
 const adminController = require('../controller/adminController');
 const upload = require('../middleware/upload');
 const uploadAny = upload.any();
+const auth = require('../middleware/auth');
 
 
-// fields for containing multiple files
+
 const uploadFields = upload.fields([
   ...Array.from({length: 5}, (_, i) => ({ name: `student_file_${i}` })),
   ...Array.from({length: 5}, (_, i) =>
@@ -22,15 +23,16 @@ const uploadFields = upload.fields([
 router.get('/', adminController.showLogin);
 router.post('/login', adminController.login);
 router.get('/logout', adminController.logout);
-router.get('/courses', adminController.showCourses);
-router.post('/courses/create', uploadAny, adminController.createCourse);
-router.post('/courses/delete', adminController.deleteCourse);
-router.get('/courses/:id/edit', adminController.showEditCourse);
-router.post('/courses/:id/update', uploadAny, adminController.updateCourse);
-router.get('/scores', adminController.showScores);
-router.get('/scores/export', adminController.exportScores);
-router.get('/students', adminController.showStudents);
-router.post('/students/delete', adminController.deleteStudent);
-router.post('/students/delete-all', adminController.deleteAllStudents);
+
+router.get('/courses', auth.requireAdmin, adminController.showCourses);
+router.post('/courses/create', auth.requireAdmin, uploadAny, adminController.createCourse);
+router.post('/courses/delete', auth.requireAdmin, adminController.deleteCourse);
+router.get('/courses/:id/edit', auth.requireAdmin, adminController.showEditCourse);
+router.post('/courses/:id/update', auth.requireAdmin, uploadAny, adminController.updateCourse);
+router.get('/scores', auth.requireAdmin, adminController.showScores);
+router.get('/scores/export', auth.requireAdmin, adminController.exportScores);
+router.get('/students', auth.requireAdmin, adminController.showStudents);
+router.post('/students/delete', auth.requireAdmin, adminController.deleteStudent);
+router.post('/students/delete-all', auth.requireAdmin, adminController.deleteAllStudents);
 
 module.exports = router;

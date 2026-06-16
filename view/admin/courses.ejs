@@ -22,6 +22,7 @@
             <a href="/admin/courses/<%= course.id %>/edit" class="btn-primary btn-edit">Edit</a>
             <form action="/admin/courses/delete" method="POST" style="display:inline;"
                   onsubmit="return confirm('ลบ course นี้?')">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <input type="hidden" name="course_id" value="<%= course.id %>" />
               <button type="submit" class="btn-delete">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -47,6 +48,7 @@
     </div>
 
     <form action="/admin/courses/create" method="POST" enctype="multipart/form-data" id="createForm">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div class="form-group">
         <label>Course name</label>
         <input type="text" name="course_name" placeholder="etc. 101xxx Fundamental English"

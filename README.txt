@@ -9,6 +9,7 @@
 dependencies
 npm install
 npm install multer xlsx --save
+npm install helmet express-rate-limit csurf cookie-parser --save
 
 port
 Student: http://localhost:3000

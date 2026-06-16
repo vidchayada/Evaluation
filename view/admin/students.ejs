@@ -5,6 +5,7 @@
       <h2 class="admin-card-title">Students</h2>
       <form action="/admin/students/delete-all" method="POST"
             onsubmit="return confirm('ลบนักศึกษาทั้งหมดในระบบ?')">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <button type="submit" class="btn-delete-all">Delete All</button>
       </form>
     </div>
@@ -39,29 +40,13 @@
               <td class="<%= stu.username ? '' : 'td-none' %>">
                 <%= stu.username || '-' %>
               </td>
-              <td>
-                <% if (stu.plain_password) { %>
-                    <div class="password-cell">
-                    <span class="pw-hidden" id="pw_<%= stu.id %>">••••••••</span>
-                    <span class="pw-plain" id="pwp_<%= stu.id %>" style="display:none;">
-                        <%= stu.plain_password %>
-                    </span>
-                    <button type="button" class="toggle-pw-btn"
-                            onclick="togglePw('<%= stu.id %>')">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            width="14" height="14">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                        <circle cx="12" cy="12" r="3"/>
-                        </svg>
-                    </button>
-                    </div>
-                <% } else { %>
-                    <span class="td-none">-</span>
-                <% } %>
+              <td class="td-none">
+                <%= stu.username ? 'ตั้งรหัสผ่านแล้ว ไม่สามารถดูได้' : '-' %>
               </td>
               <td>
                 <form action="/admin/students/delete" method="POST"
                       onsubmit="return confirm('ลบ <%= stu.full_name %>?')">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <input type="hidden" name="student_id" value="<%= stu.id %>"/>
                   <button type="submit" class="btn-delete">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

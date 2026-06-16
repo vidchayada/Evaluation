@@ -6,6 +6,7 @@
   <div class="admin-login-card animate-up">
     <h2 class="card-title">Log in</h2>
     <form action="/admin/login" method="POST" class="auth-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div class="form-group">
         <label>Username</label>
         <input type="text" name="username" placeholder="Your username" required />
